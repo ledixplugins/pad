@@ -1,5 +1,16 @@
 [
   {
+    "version": "1.0.8",
+    "date": "2026-11-29",
+    "titulo": "Entrada MIDI por cabo USB e resposta mais direta",
+    "itens": [
+      "Na aba MIDI você escolhe a entrada do controlador: cabo USB ou Bluetooth. Com o cabo USB o atraso é bem menor que no Bluetooth.",
+      "A aba MIDI mostra a latência do áudio do aparelho e avisa quando a saída é Bluetooth.",
+      "O som agora sai antes de qualquer atualização da tela quando você toca no controlador.",
+      "O áudio é religado sozinho ao receber a primeira nota do controlador."
+    ]
+  },
+  {
     "version": "1.0.7",
     "date": "2026-11-26",
     "titulo": "Pad pelo teclado MIDI para quando toca de novo",

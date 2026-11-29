@@ -330,6 +330,8 @@
   <div class="panel sec" data-v="ctl">
     <div class="sec-t">Conexão</div>
     <div id="midiStatus" class="lcdline">Verificando MIDI…</div>
+    <div class="row midiin"><select id="midiIn" aria-label="Entrada MIDI"><option value="">Todas as entradas</option></select></div>
+    <small id="midiLat" class="lcdline dim">Latência de áudio: …</small>
     <small id="midiLast" class="lcdline dim">Última mensagem: nenhuma ainda</small>
     <small class="muted compat">Funciona com controladores USB e Bluetooth no Chrome e no Edge (computador e Android). O Safari do iPad não oferece Web MIDI.</small>
     <div class="row volmap"><span class="vm-t">Volumes (fader ou knob)</span><button class="hw" data-action="vol:master" title="Para mapear: ative Mapear controles, toque aqui e mova o fader ou knob"><svg><use href="#i-link"/></svg>Volume master</button><button class="hw" data-action="vol:pad">Volume do pad</button><button class="hw" data-action="vol:drum">Volume da bateria</button></div>

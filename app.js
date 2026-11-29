@@ -946,15 +946,17 @@ function renderMidiMap() {
     right.appendChild(x); row.appendChild(right); box.appendChild(row);
   });
 }
-var lastMsg = { s: '', t: 0, src: null };
+var lastMsg = { s: '', t: 0, src: null }, lastMidiTxt = '', lastMidiRaf = 0;
 function onMidi(e) {
+  if (ctx && ctx.state !== 'running') ctx.resume().catch(function () {});   // MIDI não conta como toque na tela: garante o áudio ligado
   // o mesmo controlador pode aparecer em duas portas MIDI e mandar cada mensagem duas vezes: ignora a cópia (outra porta, mesmos bytes, em até 20 ms)
   var sig = e.data[0] + ',' + e.data[1] + ',' + e.data[2], now = performance.now(), src = e.target || null;
   if (sig === lastMsg.s && src && lastMsg.src && src !== lastMsg.src && now - lastMsg.t < 20) return;
   lastMsg = { s: sig, t: now, src: src };
   if (!armed && window.StageLab && StageLab.midi(e)) return;
   var d = e.data, st = d[0] & 0xf0, n = d[1], v = d[2];
-  var ml = $('#midiLast'); if (ml && d[0] < 0xf0) ml.textContent = 'Última mensagem: ' + ({ 0x90: 'Nota ligada', 0x80: 'Nota desligada', 0xb0: 'CC', 0xc0: 'Program Change', 0xe0: 'Pitch bend', 0xd0: 'Aftertouch', 0xa0: 'Aftertouch de tecla' }[st] || 'MIDI') + ' ' + n + (d.length > 2 ? ' · valor ' + v : '') + ' · canal ' + ((d[0] & 15) + 1);
+  var lastTxt = d[0] < 0xf0 ? ({ 0x90: 'Nota ligada', 0x80: 'Nota desligada', 0xb0: 'CC', 0xc0: 'Program Change', 0xe0: 'Pitch bend', 0xd0: 'Aftertouch', 0xa0: 'Aftertouch de tecla' }[st] || 'MIDI') + ' ' + n + (d.length > 2 ? ' · valor ' + v : '') + ' · canal ' + ((d[0] & 15) + 1) : null;
+  if (lastTxt) { lastMidiTxt = 'Última mensagem: ' + lastTxt; if (!lastMidiRaf) lastMidiRaf = requestAnimationFrame(function () { lastMidiRaf = 0; var ml = $('#midiLast'); if (ml) ml.textContent = lastMidiTxt; }); }   // texto só no próximo quadro: o som sai primeiro
   if (st === 0xc0 && !armed) { if (S.setlist[n]) loadSong(n); return; }   // Program Change N = música N+1
   var key = null, on = false, ch = (d[0] & 15) + 1;
   if (st === 0x90 && v > 0) { key = 'note:' + n; on = true; }
@@ -977,13 +979,26 @@ function onMidi(e) {
 }
 function connectInputs() {
   if (!midiAccess) return;
-  var names = [];
-  midiAccess.inputs.forEach(function (inp) { inp.onmidimessage = onMidi; names.push(inp.name); });
-  $('#midiStatus').textContent = names.length ? 'Conectado: ' + names.join(', ') : 'Web MIDI disponível, mas nenhum controlador encontrado. Conecte por cabo ou Bluetooth.';
+  var names = [], sel = $('#midiIn'), want = S.midiIn || '';
+  midiAccess.inputs.forEach(function (inp) { names.push(inp.name); });
+  midiAccess.inputs.forEach(function (inp) { inp.onmidimessage = (!want || inp.name === want) ? onMidi : null; });
+  if (sel) {
+    sel.innerHTML = ''; var o = document.createElement('option'); o.value = ''; o.textContent = 'Todas as entradas'; sel.appendChild(o);
+    names.forEach(function (n) { var p = document.createElement('option'); p.value = n; p.textContent = n; sel.appendChild(p); });
+    sel.value = names.indexOf(want) >= 0 ? want : '';
+  }
+  $('#midiStatus').textContent = names.length ? 'Conectado: ' + names.join(' · ') : 'Nenhum controlador encontrado. Conecte por cabo USB ou Bluetooth.';
+  showLatency();
+}
+function showLatency() {
+  var el = $('#midiLat'); if (!el) return;
+  if (!ctx) { el.textContent = 'Latência de áudio: aparece depois do primeiro toque.'; return; }
+  var ms = Math.round(((ctx.baseLatency || 0) + (ctx.outputLatency || 0)) * 1000);
+  el.textContent = 'Latência de áudio: ' + (ms ? ms + ' ms' : 'mínima') + (ms > 40 ? ' · alta: saída Bluetooth? use cabo ou a saída do computador' : '');
 }
 function initMidi() {
   if (!navigator.requestMIDIAccess) { $('#midiStatus').textContent = 'Este navegador não oferece Web MIDI. Use Chrome ou Edge (computador/Android).'; return; }
-  navigator.requestMIDIAccess().then(function (a) { midiAccess = a; a.onstatechange = connectInputs; connectInputs(); },
+  navigator.requestMIDIAccess().then(function (a) { midiAccess = a; a.onstatechange = connectInputs; connectInputs(); var si = $('#midiIn'); if (si) si.onchange = function () { S.midiIn = si.value; save(); connectInputs(); toast(si.value ? 'Entrada MIDI: ' + si.value : 'Todas as entradas MIDI'); }; setInterval(showLatency, 2000); },
     function () { $('#midiStatus').textContent = 'Permissão de MIDI negada.'; });
 }
 function bindMidi() {
