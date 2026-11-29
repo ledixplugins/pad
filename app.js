@@ -69,14 +69,23 @@ function loadCatalog() {
 
 /* ---------- áudio ---------- */
 var ctx = null, A = {};
+function softClip() {
+  var n = 4096, c = new Float32Array(n), k = 0.8;
+  for (var i = 0; i < n; i++) { var x = i * 2 / (n - 1) - 1, ax = Math.abs(x); c[i] = ax <= k ? x : Math.sign(x) * (k + (1 - k) * Math.tanh((ax - k) / (1 - k))); }
+  return c;
+}
 function initAudio() {
   var AC = window.AudioContext || window.webkitAudioContext;
-  ctx = new AC({ latencyHint: 'interactive' });
+  // baixa latência: buffer mínimo da placa (≈3 ms). Padrão ligado no computador; em celular/tablet fica no modo normal (aparelhos fracos estalam)
+  if (S.lowLat == null) S.lowLat = !(window.matchMedia && matchMedia('(pointer:coarse)').matches);
+  try { ctx = new AC({ latencyHint: S.lowLat ? 0 : 'interactive' }); } catch (e) { ctx = new AC({ latencyHint: 'interactive' }); }
   A.master = ctx.createGain();
   A.lim = ctx.createDynamicsCompressor();
   A.lim.threshold.value = -3; A.lim.knee.value = 0; A.lim.ratio.value = 20; A.lim.attack.value = 0.003; A.lim.release.value = 0.1;
   A.mix = ctx.createGain();
-  A.mix.connect(A.lim); A.lim.connect(A.master); A.master.connect(ctx.destination);
+  // proteção final sem atraso: passa limpo até 0,8 e arredonda suavemente acima (o limitador antigo atrasava 6 ms)
+  A.clip = ctx.createWaveShaper(); A.clip.curve = softClip(); A.clip.oversample = 'none';
+  A.mix.connect(A.lim); A.lim.connect(A.master); A.master.connect(A.clip); A.clip.connect(ctx.destination);
 
   A.padBus = ctx.createGain();
   A.l1 = ctx.createGain(); A.l2 = ctx.createGain(); A.pulse = ctx.createGain(); A.l1.connect(A.pulse); A.l2.connect(A.pulse); A.pulse.connect(A.padBus);
@@ -93,7 +102,7 @@ function initAudio() {
   A.padOut.connect(A.dry); A.dry.connect(A.mix);
   A.padOut.connect(A.conv); A.conv.connect(A.wet); A.wet.connect(A.mix);
 
-  A.drumBus = ctx.createGain(); A.drumBus.connect(A.mix);
+  A.drumBus = ctx.createGain(); A.drumBus.connect(A.master);   // bateria direto, sem passar pelo limitador (zero atraso); a proteção final cuida dos picos
   A.metBus = ctx.createGain(); A.metBus.connect(A.master);
   ctx.onstatechange = function () { if (ctx.state !== 'running' && ctx.state !== 'closed') { ctx.resume().catch(function () {}); if (!document.hidden) toast('Áudio pausado pelo sistema. Toque na tela para retomar.'); } };
   applyAll();
@@ -994,11 +1003,11 @@ function showLatency() {
   var el = $('#midiLat'); if (!el) return;
   if (!ctx) { el.textContent = 'Latência de áudio: aparece depois do primeiro toque.'; return; }
   var ms = Math.round(((ctx.baseLatency || 0) + (ctx.outputLatency || 0)) * 1000);
-  el.textContent = 'Latência de áudio: ' + (ms ? ms + ' ms' : 'mínima') + (ms > 40 ? ' · alta: saída Bluetooth? use cabo ou a saída do computador' : '');
+  el.textContent = 'Latência de áudio: ' + (ms ? ms + ' ms' : 'mínima') + (S.lowLat ? ' (baixa latência)' : '') + (ms > 40 ? ' · alta: saída Bluetooth? use cabo ou a saída do computador' : '');
 }
 function initMidi() {
   if (!navigator.requestMIDIAccess) { $('#midiStatus').textContent = 'Este navegador não oferece Web MIDI. Use Chrome ou Edge (computador/Android).'; return; }
-  navigator.requestMIDIAccess().then(function (a) { midiAccess = a; a.onstatechange = connectInputs; connectInputs(); var si = $('#midiIn'); if (si) si.onchange = function () { S.midiIn = si.value; save(); connectInputs(); toast(si.value ? 'Entrada MIDI: ' + si.value : 'Todas as entradas MIDI'); }; setInterval(showLatency, 2000); },
+  navigator.requestMIDIAccess().then(function (a) { midiAccess = a; a.onstatechange = connectInputs; connectInputs();   var si = $('#midiIn'); if (si) si.onchange = function () { S.midiIn = si.value; save(); connectInputs(); toast(si.value ? 'Entrada MIDI: ' + si.value : 'Todas as entradas MIDI'); }; setInterval(showLatency, 2000); },
     function () { $('#midiStatus').textContent = 'Permissão de MIDI negada.'; });
 }
 function bindMidi() {
@@ -1214,7 +1223,7 @@ function downloadAll() {
 function boot() {
   if ('serviceWorker' in navigator && !window.auraDesktop) navigator.serviceWorker.register('sw.js').catch(function () {});
   loadCatalog().then(function () {
-    renderFams(); renderKeys(); renderPadBtn(); bindFx(); renderFx(); bindSets(); bindSetlist(); bindMidi(); renderMidiMap(); midiGateUI();
+    renderFams(); renderKeys(); renderPadBtn(); bindFx(); renderFx(); bindSets(); bindSetlist(); bindMidi(); renderMidiMap(); midiGateUI(); (function () { var ll = $('#lowLat'); if (ll) { ll.classList.toggle('on', !!S.lowLat); ll.onclick = function () { S.lowLat = !S.lowLat; save(); ll.classList.toggle('on', S.lowLat); toast('Baixa latência ' + (S.lowLat ? 'ligada' : 'desligada') + '. Reabra o app para aplicar.'); }; } })();
     bindMetro(); bindLive(); bindLists(); renderSongs(); renderSongNow(); bindUI(); bindSafety();
     loadUserSamples().then(renderDrums);
     renderDrums();

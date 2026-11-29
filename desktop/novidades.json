@@ -1,5 +1,15 @@
 [
   {
+    "version": "1.0.9",
+    "date": "2026-11-29",
+    "titulo": "Menos atraso no som",
+    "itens": [
+      "Modo Baixa latência: o buffer de áudio cai de 10 ms para cerca de 3 ms. Vem ligado no computador; em celular e tablet começa desligado. Se ouvir estalos, desligue na aba MIDI e reabra o app.",
+      "A bateria não passa mais pelo limitador de volume, que atrasava o som em 6 ms. Uma proteção sem atraso evita distorção quando vários pads tocam juntos.",
+      "Somando tudo, a bateria responde cerca de 13 ms mais rápido no computador."
+    ]
+  },
+  {
     "version": "1.0.8",
     "date": "2026-11-29",
     "titulo": "Entrada MIDI por cabo USB e resposta mais direta",
