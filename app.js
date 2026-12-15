@@ -246,6 +246,16 @@ function padKeyTap(note) {
   else padStart();
   renderKeys();
 }
+// Pad escolhido por nota (pacote de pads): a nota liga aquele pad no tom atual; tocar a mesma nota de novo para.
+var lastSelTap = { n: '', t: 0 };
+function padSelTap(id) {
+  if (!FAM[id]) return;
+  var tn = performance.now(); if (lastSelTap.n === id && tn - lastSelTap.t < 30) return;   // rebote do controlador
+  lastSelTap = { n: id, t: tn };
+  if (S.family === id) { if (padOn || padLoadingNote) padStop(); else padStart(); return; }
+  S.family = id; save(); renderFams(); prefetchFamily(id);
+  padStart();                                       // outro pad tocando: troca com transição suave
+}
 function keyShift(d) {
   var i = NOTES.indexOf(S.key); S.key = NOTES[(i + d + 12 * 4) % 12]; save();
   if (padOn) padStart(); renderKeys(); toast('Tom: ' + LABEL[S.key]);
@@ -870,6 +880,7 @@ function doAction(a, vel) {
   if (p[0] === 'vol') return;                      // volumes são controles contínuos (fader/knob): ver setVol
   if (p[0] === 'drum') playDrum(parseInt(p[1], 10), vel);
   else if (p[0] === 'padkey') padKeyTap(p[1]);
+  else if (p[0] === 'padsel') padSelTap(p[1]);
   else if (a === 'pad:toggle') padToggle();
   else if (a === 'pad:duck') duckToggle();
   else if (a === 'loop:toggle') {
@@ -899,6 +910,7 @@ function actionName(a) {
   var p = a.split(':');
   if (p[0] === 'drum') return 'Drum pad ' + (parseInt(p[1], 10) + 1);
   if (p[0] === 'padkey') return 'Pad tom ' + LABEL[p[1]];
+  if (p[0] === 'padsel') return 'PAD - ' + (FAM[p[1]] ? FAM[p[1]].name : p[1]);
   return { 'pad:toggle': 'Pad tocar/parar', 'pad:duck': 'Pad abaixar (voz)', 'loop:toggle': 'Bateria em loop ligar/desligar', 'loop:next': 'Próximo ritmo de bateria', 'key:1': 'Subir 1 semitom', 'key:-1': 'Descer 1 semitom', 'key:2': 'Subir 1 tom', 'key:-2': 'Descer 1 tom', 'met:toggle': 'Metrônomo iniciar/parar', 'met:tap': 'Tap tempo', 'song:next': 'Próxima música', 'song:prev': 'Música anterior', 'fam:next': 'Próximo pad', 'fam:prev': 'Pad anterior', 'kit:next': 'Próximo kit de bateria', 'kit:prev': 'Kit de bateria anterior', 'midi:pads': 'Ligar/desligar MIDI dos Pads', 'midi:drums': 'Ligar/desligar MIDI da Bateria', 'vol:master': 'Volume master (fader ou knob)', 'vol:pad': 'Volume do pad (fader ou knob)', 'vol:drum': 'Volume da bateria (fader ou knob)' }[a] || a;
 }
 
@@ -937,7 +949,7 @@ function lookupAction(key, ch) {
   if (key.indexOf('note:') !== 0) return m[key];
   var a = m[key + '@' + ch]; if (a) return a;
   a = m[key];
-  if (a && a.indexOf('padkey:') === 0 && ch === 10) return null;
+  if (a && (a.indexOf('padkey:') === 0 || a.indexOf('padsel:') === 0) && ch === 10) return null;
   return a;
 }
 function midiLabel(k) {
@@ -983,7 +995,7 @@ function onMidi(e) {
     return;
   }
   var a = lookupAction(key, ch);
-  if (a && ((S.midiPadOff && a.indexOf('padkey:') === 0) || (S.midiDrumOff && a.indexOf('drum:') === 0))) return;   // desligado para usar o controlador com o AURA Synth
+  if (a && ((S.midiPadOff && (a.indexOf('padkey:') === 0 || a.indexOf('padsel:') === 0)) || (S.midiDrumOff && a.indexOf('drum:') === 0))) return;   // desligado para usar o controlador com o AURA Synth
   if (a) doAction(a, v / 127);
 }
 function connectInputs() {
@@ -1014,6 +1026,24 @@ function bindMidi() {
   $('#midiLearn').onclick = function () {
     learn = !learn; armed = null; document.body.classList.toggle('learn', learn); $('#midiLearn').classList.toggle('on', learn);
     $('#midiHint').textContent = learn ? 'Toque num botão do app (pad, tom, metrônomo…) e depois no controlador.' : 'Ative, toque num botão do app e depois numa tecla/pad do controlador.';
+  };
+  $('#midiImport').onclick = function () { $('#midiPack').click(); };
+  $('#midiPack').onchange = function (e) {
+    var f = e.target.files[0]; if (!f) return;
+    f.text().then(function (t) {
+      var j = JSON.parse(t), m = j && j.midiMap, n = 0;
+      if (!m || typeof m !== 'object') throw 0;
+      Object.keys(m).forEach(function (k) {
+        var a = m[k];
+        if (!/^(note:\d{1,3}(@\d{1,2})?|cc:\d{1,3})$/.test(k) || typeof a !== 'string') return;
+        if (a.indexOf('padsel:') === 0 && !FAM[a.slice(7)]) return;       // pad que não existe neste app
+        Object.keys(S.midiMap).forEach(function (o) { if (S.midiMap[o] === a) delete S.midiMap[o]; });
+        S.midiMap[k] = a; n++;
+      });
+      if (!n) throw 0;
+      save(); renderMidiMap(); toast(n + ' controles importados' + (j.nome ? ' · ' + j.nome : ''));
+    }).catch(function () { toast('Arquivo inválido'); });
+    e.target.value = '';
   };
   $('#midiReset').onclick = function () { S.midiMap = {}; save(); renderMidiMap(); toast('Mapeamento padrão restaurado'); };
   function capture(e) {

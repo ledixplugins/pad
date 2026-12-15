@@ -1,0 +1,144 @@
+{
+  "app": "AURA Pad",
+  "tipo": "pacote-midi",
+  "versao": 1,
+  "nome": "Pacote de Pads (1 nota = 1 pad)",
+  "descricao": "Cada nota dispara o pad no tom escolhido. Tocar a mesma nota de novo para o pad. Tocar a nota de outro pad troca com transição suave. Notas 72 a 90 (C5 a F#6), qualquer canal exceto o 10.",
+  "midiMap": {
+    "note:72": "padsel:dark",
+    "note:73": "padsel:analog",
+    "note:74": "padsel:analog-2",
+    "note:75": "padsel:sky-bright",
+    "note:76": "padsel:heavens",
+    "note:77": "padsel:abba",
+    "note:78": "padsel:base",
+    "note:79": "padsel:pad-wind-efx",
+    "note:80": "padsel:epic-efx",
+    "note:81": "padsel:atmospheric-efx",
+    "note:82": "padsel:glacial",
+    "note:83": "padsel:agape-efx",
+    "note:84": "padsel:reverse",
+    "note:85": "padsel:shimmer",
+    "note:86": "padsel:shimmer-2",
+    "note:87": "padsel:synth",
+    "note:88": "padsel:haze-efx",
+    "note:89": "padsel:shimmer-worship-efx",
+    "note:90": "padsel:worship-pad"
+  },
+  "pads": [
+    {
+      "nome": "PAD - Abyss",
+      "id": "dark",
+      "nota": 72,
+      "acao": "padsel:dark"
+    },
+    {
+      "nome": "PAD - Analog Deep",
+      "id": "analog",
+      "nota": 73,
+      "acao": "padsel:analog"
+    },
+    {
+      "nome": "PAD - Analog Soft",
+      "id": "analog-2",
+      "nota": 74,
+      "acao": "padsel:analog-2"
+    },
+    {
+      "nome": "PAD - Arrebol",
+      "id": "sky-bright",
+      "nota": 75,
+      "acao": "padsel:sky-bright"
+    },
+    {
+      "nome": "PAD - Breathe",
+      "id": "heavens",
+      "nota": 76,
+      "acao": "padsel:heavens"
+    },
+    {
+      "nome": "PAD - Embrace",
+      "id": "abba",
+      "nota": 77,
+      "acao": "padsel:abba"
+    },
+    {
+      "nome": "PAD - Foundation",
+      "id": "base",
+      "nota": 78,
+      "acao": "padsel:base"
+    },
+    {
+      "nome": "PAD - Gale EFX",
+      "id": "pad-wind-efx",
+      "nota": 79,
+      "acao": "padsel:pad-wind-efx"
+    },
+    {
+      "nome": "PAD - Glory EFX",
+      "id": "epic-efx",
+      "nota": 80,
+      "acao": "padsel:epic-efx"
+    },
+    {
+      "nome": "PAD - Horizon EFX",
+      "id": "atmospheric-efx",
+      "nota": 81,
+      "acao": "padsel:atmospheric-efx"
+    },
+    {
+      "nome": "PAD - Prism",
+      "id": "glacial",
+      "nota": 82,
+      "acao": "padsel:glacial"
+    },
+    {
+      "nome": "PAD - Radiance",
+      "id": "agape-efx",
+      "nota": 83,
+      "acao": "padsel:agape-efx"
+    },
+    {
+      "nome": "PAD - Rewind",
+      "id": "reverse",
+      "nota": 84,
+      "acao": "padsel:reverse"
+    },
+    {
+      "nome": "PAD - Shimmer Classic",
+      "id": "shimmer",
+      "nota": 85,
+      "acao": "padsel:shimmer"
+    },
+    {
+      "nome": "PAD - Shimmer Soft",
+      "id": "shimmer-2",
+      "nota": 86,
+      "acao": "padsel:shimmer-2"
+    },
+    {
+      "nome": "PAD - Synth Glow",
+      "id": "synth",
+      "nota": 87,
+      "acao": "padsel:synth"
+    },
+    {
+      "nome": "PAD - Veil EFX",
+      "id": "haze-efx",
+      "nota": 88,
+      "acao": "padsel:haze-efx"
+    },
+    {
+      "nome": "PAD - Worship Shimmer EFX",
+      "id": "shimmer-worship-efx",
+      "nota": 89,
+      "acao": "padsel:shimmer-worship-efx"
+    },
+    {
+      "nome": "PAD - Worship Standard",
+      "id": "worship-pad",
+      "nota": 90,
+      "acao": "padsel:worship-pad"
+    }
+  ]
+}

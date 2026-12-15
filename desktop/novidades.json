@@ -1,5 +1,15 @@
 [
   {
+    "version": "1.0.10",
+    "date": "2026-12-15",
+    "titulo": "Pacote de pads no MIDI",
+    "itens": [
+      "Novo botão Importar pacote na aba MIDI: carrega um arquivo com todos os pads, cada um em uma nota.",
+      "Tocou a nota, o pad entra no tom atual; tocou de novo, o pad para. Tocar a nota de outro pad troca com transição suave.",
+      "Os controles aparecem com o nome PAD - nome do pad na lista e no aviso da tela."
+    ]
+  },
+  {
     "version": "1.0.9",
     "date": "2026-11-29",
     "titulo": "Menos atraso no som",
