@@ -1,5 +1,15 @@
 [
   {
+    "version": "1.1.0",
+    "date": "2026-12-16",
+    "titulo": "AURA Pad agora é gratuito",
+    "itens": [
+      "O AURA Pad passou a ser gratuito, com todos os recursos liberados: não há mais teste de 15 dias, chave de ativação, cadastro nem limite de aparelhos.",
+      "Quem já tinha uma chave não precisa fazer nada: o app abre direto.",
+      "Se o AURA Pad ajudar o seu louvor, o botão APOIE abre a página de apoio, com o valor que você quiser. É opcional."
+    ]
+  },
+  {
     "version": "1.0.10",
     "date": "2026-12-15",
     "titulo": "Pacote de pads no MIDI",
