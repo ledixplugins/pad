@@ -367,9 +367,11 @@
   function snapshot() { return JSON.parse(JSON.stringify(st().cur)); }
   function saveNew() {
     var base = 'Set ', i = 1; while (allSets()[base + i]) i++;
-    var name = prompt('Nome do novo set:', base + i); if (!name) return; name = name.trim().slice(0, 30); if (!name) return;
-    if (FACTORY[name]) { toast('Esse nome é de um set de fábrica'); return; }
-    st().sets[name] = snapshot(); st().set = name; drawAll(); persist(); toast('Salvo: ' + name);
+    AP.ask('Nome do novo set', base + i, { max: 30 }).then(function (name) {
+      if (!name || !(name = name.trim())) return;
+      if (FACTORY[name]) { toast('Esse nome é de um set de fábrica'); return; }
+      st().sets[name] = snapshot(); st().set = name; drawAll(); persist(); toast('Salvo: ' + name);
+    });
   }
   function overwrite() {
     var n = st().set;
@@ -463,7 +465,7 @@
       if (learn) { if (armed) bindMap('cc:' + a, armed); return true; }
       var m = st().map['cc:' + a];
       if (m) {
-        if (isCont(m)) act(m, b / 127);
+        if (isCont(m)) { act(m, b / 127); if (AP.showVal) AP.showVal(idName(m), Math.round(b / 1.27) + '%'); }
         else { var was = ccState[a] || 0; ccState[a] = b; if (b >= 64 && was < 64) act(m, null); }
         return true;
       }

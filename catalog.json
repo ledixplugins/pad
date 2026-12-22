@@ -17,6 +17,20 @@
     "A": "audio/pads/base/A.m4a",
     "As": "audio/pads/base/As.m4a",
     "B": "audio/pads/base/B.m4a"
+   },
+   "g": {
+    "C": 0.582,
+    "Cs": 0.653,
+    "D": 0.569,
+    "Ds": 0.569,
+    "E": 0.582,
+    "F": 0.596,
+    "Fs": 0.562,
+    "G": 0.543,
+    "Gs": 0.596,
+    "A": 0.596,
+    "As": 0.569,
+    "B": 0.562
    }
   },
   {
@@ -36,6 +50,20 @@
     "A": "audio/pads/abba/A.m4a",
     "As": "audio/pads/abba/As.m4a",
     "B": "audio/pads/abba/B.m4a"
+   },
+   "g": {
+    "C": 0.582,
+    "Cs": 0.624,
+    "D": 0.61,
+    "Ds": 0.596,
+    "E": 0.631,
+    "F": 0.631,
+    "Fs": 0.646,
+    "G": 0.55,
+    "Gs": 0.61,
+    "A": 0.589,
+    "As": 0.582,
+    "B": 0.575
    }
   },
   {
@@ -55,6 +83,20 @@
     "A": "audio/pads/reverse/A.m4a",
     "As": "audio/pads/reverse/As.m4a",
     "B": "audio/pads/reverse/B.m4a"
+   },
+   "g": {
+    "C": 0.676,
+    "Cs": 0.741,
+    "D": 0.668,
+    "Ds": 0.75,
+    "E": 0.741,
+    "F": 0.661,
+    "Fs": 0.7,
+    "G": 0.661,
+    "Gs": 0.676,
+    "A": 0.733,
+    "As": 0.7,
+    "B": 0.822
    }
   },
   {
@@ -74,6 +116,20 @@
     "A": "audio/pads/synth/A.m4a",
     "As": "audio/pads/synth/As.m4a",
     "B": "audio/pads/synth/B.m4a"
+   },
+   "g": {
+    "C": 0.631,
+    "Cs": 0.589,
+    "D": 0.562,
+    "Ds": 0.624,
+    "E": 0.646,
+    "F": 0.617,
+    "Fs": 0.589,
+    "G": 0.61,
+    "Gs": 0.589,
+    "A": 0.668,
+    "As": 0.646,
+    "B": 0.638
    }
   },
   {
@@ -93,6 +149,20 @@
     "A": "audio/pads/agape-efx/A.m4a",
     "As": "audio/pads/agape-efx/As.m4a",
     "B": "audio/pads/agape-efx/B.m4a"
+   },
+   "g": {
+    "C": 1.429,
+    "Cs": 1.396,
+    "D": 1.429,
+    "Ds": 1.429,
+    "E": 1.365,
+    "F": 1.365,
+    "Fs": 1.274,
+    "G": 1.318,
+    "Gs": 1.148,
+    "A": 1.274,
+    "As": 1.202,
+    "B": 1.303
    }
   },
   {
@@ -112,6 +182,20 @@
     "A": "audio/pads/analog-2/A.m4a",
     "As": "audio/pads/analog-2/As.m4a",
     "B": "audio/pads/analog-2/B.m4a"
+   },
+   "g": {
+    "C": 0.923,
+    "Cs": 0.851,
+    "D": 0.832,
+    "Ds": 0.804,
+    "E": 0.733,
+    "F": 0.75,
+    "Fs": 0.912,
+    "G": 0.841,
+    "Gs": 0.923,
+    "A": 1.072,
+    "As": 1.0,
+    "B": 0.989
    }
   },
   {
@@ -131,6 +215,20 @@
     "A": "audio/pads/analog/A.m4a",
     "As": "audio/pads/analog/As.m4a",
     "B": "audio/pads/analog/B.m4a"
+   },
+   "g": {
+    "C": 0.537,
+    "Cs": 0.556,
+    "D": 0.562,
+    "Ds": 0.575,
+    "E": 0.543,
+    "F": 0.543,
+    "Fs": 0.531,
+    "G": 0.569,
+    "Gs": 0.556,
+    "A": 0.562,
+    "As": 0.507,
+    "B": 0.624
    }
   },
   {
@@ -150,6 +248,20 @@
     "A": "audio/pads/atmospheric-efx/A.m4a",
     "As": "audio/pads/atmospheric-efx/As.m4a",
     "B": "audio/pads/atmospheric-efx/B.m4a"
+   },
+   "g": {
+    "C": 0.871,
+    "Cs": 0.832,
+    "D": 0.785,
+    "Ds": 0.708,
+    "E": 0.653,
+    "F": 0.692,
+    "Fs": 0.617,
+    "G": 0.676,
+    "Gs": 0.589,
+    "A": 1.023,
+    "As": 0.933,
+    "B": 0.813
    }
   },
   {
@@ -169,6 +281,20 @@
     "A": "audio/pads/dark/A.m4a",
     "As": "audio/pads/dark/As.m4a",
     "B": "audio/pads/dark/B.m4a"
+   },
+   "g": {
+    "C": 0.767,
+    "Cs": 0.631,
+    "D": 0.562,
+    "Ds": 0.759,
+    "E": 0.692,
+    "F": 0.902,
+    "Fs": 0.724,
+    "G": 0.684,
+    "Gs": 0.785,
+    "A": 0.684,
+    "As": 0.603,
+    "B": 0.813
    }
   },
   {
@@ -188,6 +314,20 @@
     "A": "audio/pads/epic-efx/A.m4a",
     "As": "audio/pads/epic-efx/As.m4a",
     "B": "audio/pads/epic-efx/B.m4a"
+   },
+   "g": {
+    "C": 0.767,
+    "Cs": 0.767,
+    "D": 0.785,
+    "Ds": 0.776,
+    "E": 0.759,
+    "F": 0.794,
+    "Fs": 0.813,
+    "G": 0.804,
+    "Gs": 0.832,
+    "A": 0.822,
+    "As": 0.861,
+    "B": 0.822
    }
   },
   {
@@ -207,6 +347,20 @@
     "A": "audio/pads/glacial/A.m4a",
     "As": "audio/pads/glacial/As.m4a",
     "B": "audio/pads/glacial/B.m4a"
+   },
+   "g": {
+    "C": 2.63,
+    "Cs": 2.455,
+    "D": 2.754,
+    "Ds": 2.317,
+    "E": 2.317,
+    "F": 2.483,
+    "Fs": 2.63,
+    "G": 2.723,
+    "Gs": 2.692,
+    "A": 2.483,
+    "As": 2.541,
+    "B": 2.371
    }
   },
   {
@@ -226,6 +380,20 @@
     "A": "audio/pads/haze-efx/A.m4a",
     "As": "audio/pads/haze-efx/As.m4a",
     "B": "audio/pads/haze-efx/B.m4a"
+   },
+   "g": {
+    "C": 3.09,
+    "Cs": 2.427,
+    "D": 2.57,
+    "Ds": 2.786,
+    "E": 2.661,
+    "F": 3.02,
+    "Fs": 2.951,
+    "G": 2.985,
+    "Gs": 2.917,
+    "A": 2.818,
+    "As": 2.884,
+    "B": 3.673
    }
   },
   {
@@ -245,6 +413,20 @@
     "A": "audio/pads/heavens/A.m4a",
     "As": "audio/pads/heavens/As.m4a",
     "B": "audio/pads/heavens/B.m4a"
+   },
+   "g": {
+    "C": 3.467,
+    "Cs": 1.567,
+    "D": 2.089,
+    "Ds": 1.514,
+    "E": 1.274,
+    "F": 2.188,
+    "Fs": 1.096,
+    "G": 1.084,
+    "Gs": 1.202,
+    "A": 3.273,
+    "As": 3.35,
+    "B": 2.239
    }
   },
   {
@@ -264,6 +446,20 @@
     "A": "audio/pads/pad-wind-efx/A.m4a",
     "As": "audio/pads/pad-wind-efx/As.m4a",
     "B": "audio/pads/pad-wind-efx/B.m4a"
+   },
+   "g": {
+    "C": 2.291,
+    "Cs": 2.371,
+    "D": 2.291,
+    "Ds": 2.399,
+    "E": 2.483,
+    "F": 2.723,
+    "Fs": 2.63,
+    "G": 2.541,
+    "Gs": 2.917,
+    "A": 2.291,
+    "As": 2.188,
+    "B": 2.291
    }
   },
   {
@@ -283,6 +479,20 @@
     "A": "audio/pads/shimmer-worship-efx/A.m4a",
     "As": "audio/pads/shimmer-worship-efx/As.m4a",
     "B": "audio/pads/shimmer-worship-efx/B.m4a"
+   },
+   "g": {
+    "C": 1.096,
+    "Cs": 1.148,
+    "D": 1.0,
+    "Ds": 0.923,
+    "E": 0.933,
+    "F": 1.109,
+    "Fs": 0.977,
+    "G": 0.933,
+    "Gs": 0.881,
+    "A": 0.902,
+    "As": 1.096,
+    "B": 0.966
    }
   },
   {
@@ -302,6 +512,20 @@
     "A": "audio/pads/shimmer/A.m4a",
     "As": "audio/pads/shimmer/As.m4a",
     "B": "audio/pads/shimmer/B.m4a"
+   },
+   "g": {
+    "C": 0.603,
+    "Cs": 0.55,
+    "D": 0.55,
+    "Ds": 0.562,
+    "E": 0.589,
+    "F": 0.575,
+    "Fs": 0.589,
+    "G": 0.537,
+    "Gs": 0.531,
+    "A": 0.556,
+    "As": 0.575,
+    "B": 0.617
    }
   },
   {
@@ -321,6 +545,20 @@
     "A": "audio/pads/shimmer-2/A.m4a",
     "As": "audio/pads/shimmer-2/As.m4a",
     "B": "audio/pads/shimmer-2/B.m4a"
+   },
+   "g": {
+    "C": 0.589,
+    "Cs": 0.61,
+    "D": 0.603,
+    "Ds": 0.646,
+    "E": 0.638,
+    "F": 0.596,
+    "Fs": 0.653,
+    "G": 0.631,
+    "Gs": 0.569,
+    "A": 0.582,
+    "As": 0.569,
+    "B": 0.575
    }
   },
   {
@@ -340,6 +578,20 @@
     "A": "audio/pads/sky-bright/A.m4a",
     "As": "audio/pads/sky-bright/As.m4a",
     "B": "audio/pads/sky-bright/B.m4a"
+   },
+   "g": {
+    "C": 1.995,
+    "Cs": 2.089,
+    "D": 2.265,
+    "Ds": 2.138,
+    "E": 1.641,
+    "F": 1.928,
+    "Fs": 1.905,
+    "G": 1.641,
+    "Gs": 1.884,
+    "A": 2.455,
+    "As": 2.344,
+    "B": 1.841
    }
   },
   {
@@ -359,6 +611,20 @@
     "A": "audio/pads/worship-pad/A.m4a",
     "As": "audio/pads/worship-pad/As.m4a",
     "B": "audio/pads/worship-pad/B.m4a"
+   },
+   "g": {
+    "C": 1.82,
+    "Cs": 1.928,
+    "D": 1.82,
+    "Ds": 1.884,
+    "E": 1.841,
+    "F": 1.679,
+    "Fs": 2.018,
+    "G": 1.758,
+    "Gs": 1.718,
+    "A": 2.163,
+    "As": 2.065,
+    "B": 1.928
    }
   }
  ],

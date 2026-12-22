@@ -1,5 +1,22 @@
 [
   {
+    "version": "1.2.0",
+    "date": "2026-12-22",
+    "titulo": "Pads com volume igual, bancos de favoritos e visual novo",
+    "itens": [
+      "Atenção, confira os volumes da sua setlist antes de tocar ao vivo: os 19 pads agora têm o mesmo volume, em todos os tons. Os que eram altos, como Shimmer Classic e Foundation, desceram; os que eram baixos, como Prism e Veil EFX, subiram. O timbre não mudou.",
+      "Bancos de favoritos: até 5 bancos com 8 pads cada. Na aba Pads, toque na estrela dos seus preferidos. No Palco, o botão Banco troca entre os bancos e todos os pads, e as setas andam só no banco ligado. Dá para mapear no controlador.",
+      "Controlador ligado por cabo e Bluetooth ao mesmo tempo: a cópia atrasada da nota é ignorada. Antes, o pad podia ligar e desligar sozinho.",
+      "No app instalado, voltaram a funcionar: criar e renomear setlist, notas e título da música e salvar sets do StageLab.",
+      "Medidor de nível no topo. Se a luz vermelha acender, abaixe o volume.",
+      "Ao girar um knob do controlador, o valor aparece no visor por 1 segundo.",
+      "Bateria com ícones grandes, uma cor por tipo de peça e brilho conforme a força do toque.",
+      "Aba MIDI com o mapa do controlador: acende quando a nota chega, e dá para mapear tocando nele.",
+      "O botão Pânico agora corta também o StageLab e os efeitos longos da bateria.",
+      "Moldura de madeira e placa da Ledix, como no AURA Synth."
+    ]
+  },
+  {
     "version": "1.1.0",
     "date": "2026-12-16",
     "titulo": "AURA Pad agora é gratuito",

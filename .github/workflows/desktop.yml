@@ -8,7 +8,7 @@ on:
 permissions:
   contents: write
 env:
-  VERSAO: "1.1.0"
+  VERSAO: "1.2.0"
   AURA_BUILD: ${{ github.run_number }}
   AURA_NEEDS_SHELL: "1"      # suba para 2 (junto com SHELL_API em desktop/src/main.js) quando a mudança exigir reinstalar: casca Electron ou sons novos
 jobs:
@@ -80,7 +80,7 @@ jobs:
           TAG="v${VERSAO}"
           gh release view "$TAG" --repo "${{ github.repository }}" >/dev/null 2>&1 \
             && gh release upload "$TAG" rel/* --clobber --repo "${{ github.repository }}" \
-            || gh release create "$TAG" rel/* --repo "${{ github.repository }}" --target "${{ github.sha }}" --latest --title "AURA Pad $TAG" --notes "Instaladores do AURA Pad para Windows e macOS. Teste grátis de 15 dias. © 2026 Thiago R. Galvão."
+            || gh release create "$TAG" rel/* --repo "${{ github.repository }}" --target "${{ github.sha }}" --latest --title "AURA Pad $TAG" --notes "Instaladores do AURA Pad para Windows e macOS. Gratuito, com todos os recursos. © 2026 Thiago R. Galvão."
   atualizacao:
     # publica a interface nova, assinada, para os apps já instalados se atualizarem sozinhos (sem reinstalar)
     needs: publicar

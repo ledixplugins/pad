@@ -32,7 +32,8 @@ var DEF = {
   fx: { cut: 1, pan: 0, low: 0, high: 0, rev: 0.25, comp: false, th: -24, ra: 4 },
   family2: '', mix2: 0.5, pulse: 0, pulseDepth: 0.5, swell: 0, loop: '', loopVol: 0.8, lists: {}, listName: 'Setlist 1',
   bpm: 72, sig: 4, click: 'classic', metVol: 0.7, accent: true,
-  kit: DEFAULT_KIT.slice(), dvol: [1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1], kitSel: 'f:Worship Kit', drumSets: {}, setlist: [], songIdx: -1, midiMap: {}
+  kit: DEFAULT_KIT.slice(), dvol: [1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1], kitSel: 'f:Worship Kit', drumSets: {}, setlist: [], songIdx: -1, midiMap: {},
+  banks: ['A', 'B', 'C', 'D', 'E'].map(function (l) { return { n: 'BANCO ' + l, ids: [] }; }), bank: -1, bankEd: 0
 };
 var S = (function () {
   var s = {};
@@ -46,6 +47,7 @@ var S = (function () {
   out.kitSel = fixKitRef(out.kitSel);
   out.setlist = (out.setlist || []).map(function (x) { if (x && x.kit) x.kit = fixKitRef(x.kit); return x; });
   Object.keys(out.lists || {}).forEach(function (k) { (out.lists[k] || []).forEach(function (x) { if (x && x.kit) x.kit = fixKitRef(x.kit); }); });
+  if (!Array.isArray(out.banks) || out.banks.length !== 5) out.banks = JSON.parse(JSON.stringify(DEF.banks));
   if (!Array.isArray(out.dvol) || out.dvol.length !== 16) out.dvol = DEF.dvol.slice();
   return out;
 })();
@@ -54,6 +56,30 @@ function save() { clearTimeout(saveT); saveT = setTimeout(function () { try { lo
 
 var toastT = null;
 function toast(msg) { var t = $('#toast'); t.textContent = msg; t.classList.add('show'); clearTimeout(toastT); toastT = setTimeout(function () { t.classList.remove('show'); }, 2200); }
+
+/* caixa para digitar: o app instalado (Electron) não tem prompt() */
+function ask(title, val, o) {
+  o = o || {};
+  return new Promise(function (res) {
+    var box = $('#askBox'), inp = $(o.multi ? '#askArea' : '#askIn'), oth = $(o.multi ? '#askIn' : '#askArea');
+    $('#askTitle').textContent = title; inp.hidden = false; oth.hidden = true; inp.value = val == null ? '' : val;
+    if (o.max) inp.maxLength = o.max; else inp.removeAttribute('maxlength');
+    box.classList.toggle('multi', !!o.multi); box.classList.remove('hidden'); inp.focus(); inp.select();
+    function end(v) { box.classList.add('hidden'); box.onkeydown = null; inp.blur(); res(v); }
+    $('#askOk').onclick = function () { end(inp.value); }; $('#askNo').onclick = function () { end(null); };
+    box.onkeydown = function (e) { e.stopPropagation(); if (e.key === 'Escape') end(null); else if (e.key === 'Enter' && !o.multi) { e.preventDefault(); end(inp.value); } };
+  });
+}
+/* valor no visor por 1 segundo quando um knob ou fader mexe */
+var oledHold = 0, oledT = 0, oledRaf = 0, oledNext = null;
+function showVal(name, v) {
+  oledNext = [name, v]; if (oledRaf) return;
+  oledRaf = requestAnimationFrame(function () {
+    oledRaf = 0; oledHold = performance.now() + 1000;
+    $('#oledMain').textContent = String(oledNext[0]).toUpperCase(); $('#oledSub').textContent = oledNext[1]; $('#songNow').classList.add('val');
+    clearTimeout(oledT); oledT = setTimeout(function () { oledHold = 0; $('#songNow').classList.remove('val'); renderOled(); }, 1000);
+  });
+}
 
 /* ---------- catálogo ---------- */
 var CAT = null, FAM = {}, DRUM = {}, CLICK = {};
@@ -77,7 +103,6 @@ function softClip() {
 function initAudio() {
   var AC = window.AudioContext || window.webkitAudioContext;
   // baixa latência: buffer mínimo da placa (≈3 ms). Padrão ligado no computador; em celular/tablet fica no modo normal (aparelhos fracos estalam)
-  if (S.lowLat == null) S.lowLat = !(window.matchMedia && matchMedia('(pointer:coarse)').matches);
   try { ctx = new AC({ latencyHint: S.lowLat ? 0 : 'interactive' }); } catch (e) { ctx = new AC({ latencyHint: 'interactive' }); }
   A.master = ctx.createGain();
   A.lim = ctx.createDynamicsCompressor();
@@ -86,6 +111,7 @@ function initAudio() {
   // proteção final sem atraso: passa limpo até 0,8 e arredonda suavemente acima (o limitador antigo atrasava 6 ms)
   A.clip = ctx.createWaveShaper(); A.clip.curve = softClip(); A.clip.oversample = 'none';
   A.mix.connect(A.lim); A.lim.connect(A.master); A.master.connect(A.clip); A.clip.connect(ctx.destination);
+  A.an = ctx.createAnalyser(); A.an.fftSize = 4096; A.master.connect(A.an);      // só mede (antes da proteção), não está no caminho do som
 
   A.padBus = ctx.createGain();
   A.l1 = ctx.createGain(); A.l2 = ctx.createGain(); A.pulse = ctx.createGain(); A.l1.connect(A.pulse); A.l2.connect(A.pulse); A.pulse.connect(A.padBus);
@@ -106,6 +132,21 @@ function initAudio() {
   A.metBus = ctx.createGain(); A.metBus.connect(A.master);
   ctx.onstatechange = function () { if (ctx.state !== 'running' && ctx.state !== 'closed') { ctx.resume().catch(function () {}); if (!document.hidden) toast('Áudio pausado pelo sistema. Toque na tela para retomar.'); } };
   applyAll();
+}
+/* medidor de nível: 8 luzes; a última (vermelha) acende quando a proteção final está segurando o som */
+function startMeter() {
+  var L = $$('#lvl i'), dB = [-42, -34, -27, -21, -15, -9, -4, -0.5], buf = new Float32Array(4096), last = -1, hold = 0;
+  if (!L.length || !A.an.getFloatTimeDomainData) return;
+  setInterval(function () {
+    if (document.hidden || ctx.state !== 'running') return;
+    A.an.getFloatTimeDomainData(buf);
+    var m = 0; for (var i = 0; i < 4096; i += 2) { var x = buf[i] < 0 ? -buf[i] : buf[i]; if (x > m) m = x; }
+    var d = m > 0 ? 20 * Math.log10(m) : -99, n = 0; while (n < 8 && d >= dB[n]) n++;
+    if (n < last && hold-- > 0) return;             // desce devagar, para dar tempo de ler
+    if (n < last) n = last - 1; else hold = 2;
+    if (n === last) return; last = n;
+    for (var k = 0; k < 8; k++) L[k].classList.toggle('on', k < n);
+  }, 70);
 }
 function makeIR(sec, decay) {
   var n = Math.floor(ctx.sampleRate * sec), b = ctx.createBuffer(2, n, ctx.sampleRate);
@@ -152,6 +193,7 @@ function getPadBuffer(fam, note) {
   if (padLoading[k]) return padLoading[k];
   var url = FAM[fam].files[note];
   padLoading[k] = fetchBuf(url).then(function (buf) {
+    buf._g = (FAM[fam].g && FAM[fam].g[note]) || 1;      // nivelamento: todos os pads e tons com o mesmo volume percebido (só ganho, o timbre não muda)
     delete padLoading[k]; padBufs.set(k, buf);
     while (padBufs.size > 8) padBufs.delete(padBufs.keys().next().value);
     return buf;
@@ -175,7 +217,7 @@ function Stream(buf, fadeIn, loopX, dest) {
   this.insts = []; this.timer = null; this.dead = false;
   var t = ctx.currentTime + 0.03;
   this.out.gain.setValueAtTime(0, t);
-  this.out.gain.linearRampToValueAtTime(1, t + Math.max(0.05, fadeIn));
+  this.out.gain.linearRampToValueAtTime(buf._g || 1, t + Math.max(0.05, fadeIn));
   this.spawn(t, true);
   this.sched();
 }
@@ -307,7 +349,7 @@ function renderStatus() {
   renderOled();
 }
 function renderOled() {
-  var m = $('#oledMain'); if (!m || !CAT) return;
+  var m = $('#oledMain'); if (!m || !CAT || performance.now() < oledHold) return;
   var key = LABEL[padOn && padNote ? padNote : S.key] || '', fam = FAM[S.family] ? FAM[S.family].name : '';
   m.textContent = 'TOM ' + key + ' · ' + fam.toUpperCase();
   var s = S.setlist[S.songIdx];
@@ -315,19 +357,46 @@ function renderOled() {
   $('#oledLed').className = 'led' + (padOn ? ' on' : padLoadingNote ? ' wait' : '');
 }
 function famList() { return CAT.pads.slice().sort(byName); }
+/* bancos de favoritos (A a E, até 8 pads cada): com um banco ligado, as setas andam só nele */
+function bankIds(i) { var b = S.banks[i]; return b ? b.ids.filter(function (id) { return FAM[id]; }) : []; }
+function stepList() { var ids = S.bank >= 0 ? bankIds(S.bank) : []; return ids.length ? ids.map(function (id) { return FAM[id]; }) : famList(); }
 function famStep(d) {
-  var l = famList(), i = l.findIndex(function (f) { return f.id === S.family; });
+  var l = stepList(), i = l.findIndex(function (f) { return f.id === S.family; });
+  if (i < 0) i = d > 0 ? -1 : 0;                    // o pad atual não está no banco: começa pela ponta
   setFamily(l[(i + d + l.length) % l.length].id);
+}
+function bankStep() {
+  var n = S.bank;
+  for (var k = 0; k < 6; k++) { n = n >= 4 ? -1 : n + 1; if (n < 0 || bankIds(n).length) break; }
+  if (n === S.bank || (n < 0 && S.bank < 0)) { toast('Nenhum banco montado. Na aba Pads, toque na estrela dos seus pads preferidos.'); return; }
+  S.bank = n; if (n >= 0) S.bankEd = n; save(); renderFams();     // trocar de banco não mexe no pad que está tocando
+  toast(n < 0 ? 'Todos os pads' : S.banks[n].n + ' · ' + bankIds(n).length + ' pads');
+}
+function bankTog(id) {
+  var b = S.banks[S.bankEd], i = b.ids.indexOf(id);
+  if (i >= 0) b.ids.splice(i, 1);
+  else { if (bankIds(S.bankEd).length >= 8) { toast(b.n + ' já tem 8 pads'); return; } b.ids.push(id); }
+  if (S.bank === S.bankEd && !bankIds(S.bank).length) S.bank = -1;
+  save(); renderFams(); toast(FAM[id].name + (i >= 0 ? ' saiu do ' : ' entrou no ') + b.n);
+}
+function renderBanks() {
+  $$('[data-action="bank:next"]').forEach(function (b) { b.classList.toggle('on', S.bank >= 0); b.querySelector('span').textContent = S.bank >= 0 ? S.banks[S.bank].n : 'Banco'; });
+  var sg = $('#bankSeg'); if (!sg) return;
+  if (!sg.children.length) S.banks.forEach(function (b, i) { var x = el('button', null, 'ABCDE'[i]); x.onclick = function () { S.bankEd = i; save(); renderFams(); }; sg.appendChild(x); });
+  $$('button', sg).forEach(function (x, i) { x.classList.toggle('on', i === S.bankEd); x.title = S.banks[i].n; });
+  $('#bankNm').textContent = S.banks[S.bankEd].n + ' · ' + bankIds(S.bankEd).length + '/8';
 }
 var famCat = null;
 var byName = function (a, b) { return String(a.name || a).localeCompare(String(b.name || b), 'pt-BR', { numeric: true, sensitivity: 'base' }); };
 function renderFams() {
   var fs = $('#famSel');
   if (fs) {
-    if (!fs.options.length) famList().forEach(function (f) { var o = el('option', null, f.name); o.value = f.id; fs.appendChild(o); });
+    var fl = stepList(); if (!fl.some(function (f) { return f.id === S.family; })) fl = [FAM[S.family]].concat(fl);
+    var fk = fl.map(function (f) { return f.id; }).join('|');
+    if (fs._k !== fk) { fs._k = fk; fs.innerHTML = ''; fl.forEach(function (f) { var o = el('option', null, f.name); o.value = f.id; fs.appendChild(o); }); }
     fs.value = S.family;
   }
-  renderStatus();
+  renderStatus(); renderBanks();
   var cats = []; CAT.pads.forEach(function (f) { if (cats.indexOf(f.category) < 0) cats.push(f.category); });
   cats.sort(byName);
   if (!famCat) famCat = FAM[S.family] ? FAM[S.family].category : cats[0];
@@ -343,6 +412,10 @@ function renderFams() {
     var b = el('button', 'fam' + (f.id === S.family ? ' on' : '') + (f.id === S.family2 ? ' l2' : ''));
     b.appendChild(el('span', 'nm', f.name)); b.appendChild(el('small', null, f.category));
     b.onclick = function () { setFamily(f.id); };
+    var st = el('span', 'star' + (S.banks[S.bankEd].ids.indexOf(f.id) >= 0 ? ' on' : '')); st.innerHTML = svgUse('i-star');
+    st.setAttribute('role', 'button'); st.setAttribute('aria-label', 'Pôr ou tirar ' + f.name + ' do ' + S.banks[S.bankEd].n);
+    st.onclick = function (e) { e.stopPropagation(); bankTog(f.id); };
+    b.appendChild(st);
     fb.appendChild(b);
   });
   fitGrid(fb, 128, 40);
@@ -405,10 +478,11 @@ function trigger(i, buf, vel, when) {
   src.onended = function () { var k = vs.indexOf(this._v); if (k >= 0) vs.splice(k, 1); try { g.disconnect(); } catch (e) {} };
   src._v = vs[vs.length - 1];
   while (vs.length > 3) { var o = vs.shift(); try { o.g.gain.setTargetAtTime(0, t, 0.015); o.s.stop(t + 0.08); } catch (e) {} }
-  if (!when) flashPad(i);
+  if (!when) flashPad(i, vel);
 }
-function flashPad(i) {
+function flashPad(i, vel) {
   var p = padEls[i]; if (!p) return;
+  p.style.setProperty('--hv', clamp(vel == null ? 1 : vel, 0.3, 1).toFixed(2));      // brilho conforme a força
   p.classList.remove('hit'); void p.offsetWidth; p.classList.add('hit');
 }
 function playDrum(i, vel) {
@@ -434,11 +508,11 @@ function renderDrums() {
     var p = padEls[i], ic = padIcon(i);
     p.lastChild.textContent = padName(i);
     p.querySelector('.dic').innerHTML = ic ? '<svg><use href="#d-' + ic + '"/></svg>' : '';
-    p.classList.toggle('empty', !id);
+    p.classList.toggle('empty', !id); p.dataset.k = PIECE[ic] || 'fx';
   });
   $('#tab-drums').classList.toggle('editing', drumEditing);
   g.classList.toggle('has16', S.kit.slice(8).some(Boolean));
-  renderDvols(); renderStatus();
+  renderDvols(); renderStatus(); if (CAT) renderMidiView();
   var key = kitList().join('|') + '#' + S.kitSel;
   if (key === kitSelKey) return; kitSelKey = key;
   var sel = $('#kitSel'); sel.innerHTML = '';
@@ -472,6 +546,7 @@ function padName(i) {
   return me.base + ' ' + (me.num || String(same.indexOf(i) + 1));
 }
 /* ícone pelo tipo de som */
+var PIECE = { kick: 'low', sub: 'low', boom: 'low', snare: 'snare', clap: 'snare', snap: 'snare', wood: 'snare', tom: 'tom', hihat: 'cym', crash: 'cym', shaker: 'cym', tamb: 'cym', rise: 'fx', noise: 'fx', bell: 'fx', fx: 'fx' };
 function padIcon(i) {
   var m = drumMeta(S.kit[i]); if (!m) return '';
   var n = (rawName(i) + ' ' + (m.name || '')).toLowerCase(), c = (m.category || '').toLowerCase();
@@ -783,18 +858,20 @@ function renderSongs() {
     nt.onclick = function () { editSong(s); };
     var up = el('button', null, '↑'), dn = el('button', null, '↓'), rn = el('button', null, '✎'), rm = el('button', 'danger', '✕');
     up.onclick = function () { moveSong(i, -1); }; dn.onclick = function () { moveSong(i, 1); };
-    rn.onclick = function () { var t = prompt('Título da música', s.title); if (t) { s.title = t.slice(0, 60); save(); renderSongs(); renderSongNow(); } };
+    rn.onclick = function () { ask('Título da música', s.title, { max: 60 }).then(function (t) { if (t) { s.title = t.slice(0, 60); save(); renderSongs(); renderSongNow(); } }); };
     rm.onclick = function () { if (confirm('Remover "' + s.title + '"?')) { S.setlist.splice(i, 1); if (S.songIdx >= S.setlist.length) S.songIdx = S.setlist.length - 1; save(); renderSongs(); renderSongNow(); } };
     li.appendChild(info); li.appendChild(nt); li.appendChild(up); li.appendChild(dn); li.appendChild(rn); li.appendChild(rm);
     ol.appendChild(li);
   });
 }
 function editSong(s) {
-  var t = prompt('Notas ou letra desta música (aparecem ao tocar no nome da música, no topo):', s.notes || '');
-  if (t === null) return; s.notes = t.slice(0, 4000);
-  var f = prompt('Tempo de fade do pad nesta música, em segundos (1 a 12). Deixe vazio para usar o padrão:', s.fade != null ? s.fade : '');
-  if (f !== null) { f = parseFloat(String(f).replace(',', '.')); if (isFinite(f)) s.fade = clamp(f, 1, 12); else delete s.fade; }
-  save(); renderSongs(); toast('Música atualizada');
+  ask('Notas ou letra (aparecem ao tocar no nome da música, no topo)', s.notes || '', { multi: 1 }).then(function (t) {
+    if (t === null) return; s.notes = t.slice(0, 4000);
+    return ask('Fade do pad nesta música, em segundos (1 a 12). Vazio = padrão', s.fade != null ? s.fade : '').then(function (f) {
+      if (f !== null) { f = parseFloat(String(f).replace(',', '.')); if (isFinite(f)) s.fade = clamp(f, 1, 12); else delete s.fade; }
+      save(); renderSongs(); toast('Música atualizada');
+    });
+  });
 }
 function showNotes() {
   var s = S.setlist[S.songIdx]; if (!s) return;
@@ -893,6 +970,7 @@ function doAction(a, vel) {
   else if (a === 'met:tap') tapTempo();
   else if (a === 'song:next') songStep(1);
   else if (a === 'song:prev') songStep(-1);
+  else if (a === 'bank:next') bankStep();
   else if (a === 'fam:next') famStep(1);
   else if (a === 'fam:prev') famStep(-1);
   else if (a === 'kit:next') kitStep(1);
@@ -911,12 +989,12 @@ function actionName(a) {
   if (p[0] === 'drum') return 'Drum pad ' + (parseInt(p[1], 10) + 1);
   if (p[0] === 'padkey') return 'Pad tom ' + LABEL[p[1]];
   if (p[0] === 'padsel') return 'PAD - ' + (FAM[p[1]] ? FAM[p[1]].name : p[1]);
-  return { 'pad:toggle': 'Pad tocar/parar', 'pad:duck': 'Pad abaixar (voz)', 'loop:toggle': 'Bateria em loop ligar/desligar', 'loop:next': 'Próximo ritmo de bateria', 'key:1': 'Subir 1 semitom', 'key:-1': 'Descer 1 semitom', 'key:2': 'Subir 1 tom', 'key:-2': 'Descer 1 tom', 'met:toggle': 'Metrônomo iniciar/parar', 'met:tap': 'Tap tempo', 'song:next': 'Próxima música', 'song:prev': 'Música anterior', 'fam:next': 'Próximo pad', 'fam:prev': 'Pad anterior', 'kit:next': 'Próximo kit de bateria', 'kit:prev': 'Kit de bateria anterior', 'midi:pads': 'Ligar/desligar MIDI dos Pads', 'midi:drums': 'Ligar/desligar MIDI da Bateria', 'vol:master': 'Volume master (fader ou knob)', 'vol:pad': 'Volume do pad (fader ou knob)', 'vol:drum': 'Volume da bateria (fader ou knob)' }[a] || a;
+  return { 'pad:toggle': 'Pad tocar/parar', 'pad:duck': 'Pad abaixar (voz)', 'loop:toggle': 'Bateria em loop ligar/desligar', 'loop:next': 'Próximo ritmo de bateria', 'key:1': 'Subir 1 semitom', 'key:-1': 'Descer 1 semitom', 'key:2': 'Subir 1 tom', 'key:-2': 'Descer 1 tom', 'met:toggle': 'Metrônomo iniciar/parar', 'met:tap': 'Tap tempo', 'song:next': 'Próxima música', 'song:prev': 'Música anterior', 'bank:next': 'Próximo banco de pads', 'fam:next': 'Próximo pad', 'fam:prev': 'Pad anterior', 'kit:next': 'Próximo kit de bateria', 'kit:prev': 'Kit de bateria anterior', 'midi:pads': 'Ligar/desligar MIDI dos Pads', 'midi:drums': 'Ligar/desligar MIDI da Bateria', 'vol:master': 'Volume master (fader ou knob)', 'vol:pad': 'Volume do pad (fader ou knob)', 'vol:drum': 'Volume da bateria (fader ou knob)' }[a] || a;
 }
 
 /* ---------- MIDI ---------- */
 // Controles contínuos: um CC (fader ou knob do controlador) move o volume. Aplica no máximo uma vez por quadro, para não sobrecarregar.
-var VOLS = { 'vol:master': 'masterVol', 'vol:pad': 'padVol', 'vol:drum': 'drumVol' }, volPend = {}, volRaf = 0;
+var VOLS = { 'vol:master': 'masterVol', 'vol:pad': 'padVol', 'vol:drum': 'drumVol' }, VOLN = { 'vol:master': 'Volume master', 'vol:pad': 'Volume do pad', 'vol:drum': 'Volume da bateria' }, volPend = {}, volRaf = 0;
 function setVol(a, x) {
   volPend[a] = x;
   if (volRaf) return;
@@ -925,6 +1003,7 @@ function setVol(a, x) {
     Object.keys(volPend).forEach(function (k) {
       var i = $('#' + VOLS[k]); if (!i) return;
       i.value = Math.max(0, Math.min(1, volPend[k])); i.dispatchEvent(new Event('input', { bubbles: true }));
+      showVal(VOLN[k], Math.round(i.value * 100) + '%'); midiCell(k, i.value);
     });
     volPend = {};
   });
@@ -956,7 +1035,36 @@ function midiLabel(k) {
   var m = k.split(':'), r = m[1].split('@');
   return (m[0] === 'note' ? 'Nota ' : 'CC ') + r[0] + (r[1] ? ' · canal ' + r[1] : '');
 }
+/* mapa do controlador, ao vivo: mostra o que cada nota toca e acende quando chega */
+var midiCells = {};
+function renderMidiView() {
+  var box = $('#midiView'); if (!box) return; box.innerHTML = ''; midiCells = {};
+  var m = effMap(), by = {};
+  Object.keys(m).sort(function (x, y) { return (S.midiMap[y] ? 1 : 0) - (S.midiMap[x] ? 1 : 0); }).forEach(function (k) { var p = k.split(':'), r = p[1].split('@'); (by[m[k]] = by[m[k]] || []).push((p[0] === 'cc' ? 'CC ' : '') + r[0] + (r[1] ? ' · c' + r[1] : '')); });
+  function group(title, cls, items) {
+    var g = el('div', 'mv ' + cls); g.appendChild(el('small', null, title)); var gr = el('div', 'mvg');
+    items.forEach(function (it) {
+      var b = el('button', 'mvc'); b.dataset.action = it[0]; if (cls === 'dr') b.dataset.fast = '1';
+      b.appendChild(el('b', null, it[1])); b.appendChild(el('span', null, by[it[0]] ? by[it[0]][0] : '—'));
+      gr.appendChild(b); midiCells[it[0]] = b;
+    });
+    g.appendChild(gr); box.appendChild(g);
+  }
+  group('Teclas · tom do pad', 'ks', NOTES.map(function (n) { return ['padkey:' + n, LABEL[n]]; }));
+  var sixteen = S.kit.slice(8).some(Boolean), dr = [];
+  for (var i = 0; i < (sixteen ? 16 : 8); i++) dr.push(['drum:' + i, padName(i)]);
+  group('Pads · bateria', 'dr', dr);
+  group('Knobs · volumes', 'vo', [['vol:master', 'Master'], ['vol:pad', 'Pad'], ['vol:drum', 'Bateria']]);
+}
+function midiCell(a, v) {
+  var c = midiCells[a]; if (!c || !$('#tab-midi').classList.contains('on')) return;
+  requestAnimationFrame(function () {
+    if (a.indexOf('vol:') === 0) { c.style.setProperty('--v', v); return; }
+    c.classList.add('on'); clearTimeout(c._t); c._t = setTimeout(function () { c.classList.remove('on'); }, 220);
+  });
+}
 function renderMidiMap() {
+  renderMidiView();
   var box = $('#midiMap'); box.innerHTML = '';
   var m = effMap();
   Object.keys(m).sort(function (a, b) { return actionName(m[a]) < actionName(m[b]) ? -1 : 1; }).forEach(function (k) {
@@ -967,13 +1075,21 @@ function renderMidiMap() {
     right.appendChild(x); row.appendChild(right); box.appendChild(row);
   });
 }
-var lastMsg = { s: '', t: 0, src: null }, lastMidiTxt = '', lastMidiRaf = 0;
+// O mesmo controlador ligado por cabo E Bluetooth manda cada mensagem duas vezes, e a do Bluetooth chega depois.
+// Vale a que chegar primeiro; a cópia da outra porta (mesmos bytes, até 120 ms) é descartada, uma para cada original.
+var recentMidi = [];
+function midiCopy(d, src, now) {
+  var sig = d[0] + ',' + d[1] + ',' + d[2], i;
+  while (recentMidi.length && now - recentMidi[0].t > 120) recentMidi.shift();
+  for (i = 0; i < recentMidi.length; i++) { var r = recentMidi[i]; if (r.s === sig && r.src !== src) { recentMidi.splice(i, 1); return true; } }
+  if (midiAccess && midiAccess.inputs.size > 1) recentMidi.push({ s: sig, t: now, src: src });
+  return false;
+}
+var lastMidiTxt = '', lastMidiRaf = 0;
 function onMidi(e) {
   if (ctx && ctx.state !== 'running') ctx.resume().catch(function () {});   // MIDI não conta como toque na tela: garante o áudio ligado
-  // o mesmo controlador pode aparecer em duas portas MIDI e mandar cada mensagem duas vezes: ignora a cópia (outra porta, mesmos bytes, em até 20 ms)
-  var sig = e.data[0] + ',' + e.data[1] + ',' + e.data[2], now = performance.now(), src = e.target || null;
-  if (sig === lastMsg.s && src && lastMsg.src && src !== lastMsg.src && now - lastMsg.t < 20) return;
-  lastMsg = { s: sig, t: now, src: src };
+  if (e.data[0] >= 0xf8) return;      // relógio MIDI: não interessa aqui
+  if (midiCopy(e.data, e.target || null, performance.now())) return;
   if (!armed && window.StageLab && StageLab.midi(e)) return;
   var d = e.data, st = d[0] & 0xf0, n = d[1], v = d[2];
   var lastTxt = d[0] < 0xf0 ? ({ 0x90: 'Nota ligada', 0x80: 'Nota desligada', 0xb0: 'CC', 0xc0: 'Program Change', 0xe0: 'Pitch bend', 0xd0: 'Aftertouch', 0xa0: 'Aftertouch de tecla' }[st] || 'MIDI') + ' ' + n + (d.length > 2 ? ' · valor ' + v : '') + ' · canal ' + ((d[0] & 15) + 1) : null;
@@ -996,7 +1112,7 @@ function onMidi(e) {
   }
   var a = lookupAction(key, ch);
   if (a && ((S.midiPadOff && (a.indexOf('padkey:') === 0 || a.indexOf('padsel:') === 0)) || (S.midiDrumOff && a.indexOf('drum:') === 0))) return;   // desligado para usar o controlador com o AURA Synth
-  if (a) doAction(a, v / 127);
+  if (a) { doAction(a, v / 127); midiCell(a, 1); }
 }
 function connectInputs() {
   if (!midiAccess) return;
@@ -1018,8 +1134,9 @@ function showLatency() {
   el.textContent = 'Latência de áudio: ' + (ms ? ms + ' ms' : 'mínima') + (S.lowLat ? ' (baixa latência)' : '') + (ms > 40 ? ' · alta: saída Bluetooth? use cabo ou a saída do computador' : '');
 }
 function initMidi() {
+  showLatency(); setInterval(showLatency, 2000);
   if (!navigator.requestMIDIAccess) { $('#midiStatus').textContent = 'Este navegador não oferece Web MIDI. Use Chrome ou Edge (computador/Android).'; return; }
-  navigator.requestMIDIAccess().then(function (a) { midiAccess = a; a.onstatechange = connectInputs; connectInputs();   var si = $('#midiIn'); if (si) si.onchange = function () { S.midiIn = si.value; save(); connectInputs(); toast(si.value ? 'Entrada MIDI: ' + si.value : 'Todas as entradas MIDI'); }; setInterval(showLatency, 2000); },
+  navigator.requestMIDIAccess().then(function (a) { midiAccess = a; a.onstatechange = connectInputs; connectInputs();   var si = $('#midiIn'); if (si) si.onchange = function () { S.midiIn = si.value; save(); connectInputs(); toast(si.value ? 'Entrada MIDI: ' + si.value : 'Todas as entradas MIDI'); }; },
     function () { $('#midiStatus').textContent = 'Permissão de MIDI negada.'; });
 }
 function bindMidi() {
@@ -1062,6 +1179,10 @@ function bindMidi() {
 /* ---------- palco: camada 2, duck, tom ---------- */
 function bindLive() {
   renderLayer();
+  $('#bankRen').onclick = function () {
+    var b = S.banks[S.bankEd];
+    ask('Nome do banco (até 8 letras)', b.n, { max: 8 }).then(function (t) { if (!t || !t.trim()) return; b.n = t.trim().slice(0, 8).toUpperCase(); save(); renderFams(); });
+  };
   $('#fam2Sel').onchange = function () { setLayer2(this.value); };
   $('#mix2').addEventListener('input', function (e) { S.mix2 = parseFloat(e.target.value); renderLayer(); applyAll(); save(); });
 }
@@ -1081,12 +1202,16 @@ function bindLists() {
   renderLists();
   $('#listSel').onchange = function () { switchList(this.value); };
   $('#listNew').onclick = function () {
-    var n = prompt('Nome da nova setlist (por exemplo, Culto de domingo):', 'Setlist ' + (Object.keys(S.lists).length + 1)); if (!n) return; n = n.trim().slice(0, 40); if (!n || S.lists[n]) { toast('Nome inválido ou já existe'); return; }
-    S.lists[S.listName] = S.setlist; S.lists[n] = []; switchList(n);
+    ask('Nome da nova setlist (por exemplo, Culto de domingo)', 'Setlist ' + (Object.keys(S.lists).length + 1), { max: 40 }).then(function (n) {
+      if (n === null) return; n = n.trim(); if (!n || S.lists[n]) { toast('Nome inválido ou já existe'); return; }
+      S.lists[S.listName] = S.setlist; S.lists[n] = []; switchList(n);
+    });
   };
   $('#listRen').onclick = function () {
-    var n = prompt('Novo nome:', S.listName); if (!n) return; n = n.trim().slice(0, 40); if (!n || (n !== S.listName && S.lists[n])) { toast('Nome inválido ou já existe'); return; }
-    S.lists[S.listName] = S.setlist; S.lists[n] = S.setlist; if (n !== S.listName) delete S.lists[S.listName]; S.listName = n; save(); renderLists();
+    ask('Novo nome da setlist', S.listName, { max: 40 }).then(function (n) {
+      if (n === null) return; n = n.trim(); if (!n || (n !== S.listName && S.lists[n])) { toast('Nome inválido ou já existe'); return; }
+      S.lists[S.listName] = S.setlist; S.lists[n] = S.setlist; if (n !== S.listName) delete S.lists[S.listName]; S.listName = n; save(); renderLists();
+    });
   };
   $('#listDel').onclick = function () {
     var ks = Object.keys(S.lists); if (ks.length < 2) { toast('Mantenha ao menos uma setlist'); return; }
@@ -1204,7 +1329,7 @@ function bindUI() {
   // volumes
   $('#padVol').value = S.padVol; $('#padVol').oninput = function (e) { S.padVol = parseFloat(e.target.value); applyAll(); save(); };
   $('#drumVol').value = S.drumVol; $('#drumVol').oninput = function (e) { S.drumVol = parseFloat(e.target.value); applyAll(); save(); };
-  $('#masterVol').value = S.masterVol; $('#masterVol').oninput = function (e) { S.masterVol = parseFloat(e.target.value); applyAll(); save(); };
+  $('#masterVol').value = S.masterVol; $('#masterVol').oninput = function (e) { S.masterVol = parseFloat(e.target.value); applyAll(); save(); showVal('Volume master', Math.round(S.masterVol * 100) + '%'); };
   $('#padFade').value = S.padFade; $('#padFadeO').textContent = S.padFade + ' s';
   $('#padFade').oninput = function (e) { S.padFade = parseFloat(e.target.value); $('#padFadeO').textContent = S.padFade + ' s'; save(); };
   $('#padLoop').value = S.padLoop; $('#padLoopO').textContent = S.padLoop + ' s';
@@ -1214,7 +1339,11 @@ function bindUI() {
   pd.oninput = function () { S.pulseDepth = parseFloat(pd.value); applyPulse(); save(); };
   sw.onchange = function () { S.swell = parseFloat(sw.value); save(); };
   $('#padLoop').oninput = function (e) { S.padLoop = parseFloat(e.target.value); $('#padLoopO').textContent = S.padLoop + ' s'; save(); };
-  $('#btnPanic').onclick = function () { padStop(0.4); metStop(); toast('Tudo parado'); };
+  $('#btnPanic').onclick = function () {
+    padStop(0.4); metStop(); try { if (window.StageLab) StageLab.allOff(); } catch (e) { console.warn(e); }
+    padVoices.forEach(function (vs) { (vs || []).slice().forEach(function (o) { try { o.g.gain.setTargetAtTime(0, ctx.currentTime, 0.05); o.s.stop(ctx.currentTime + 0.3); } catch (e) {} }); });   // inclui efeitos longos da bateria
+    toast('Tudo parado');
+  };
   // teclado do computador
   document.addEventListener('keydown', function (e) {
     if (e.repeat || /INPUT|SELECT|TEXTAREA/.test((e.target.tagName || ''))) return;
@@ -1252,17 +1381,19 @@ function downloadAll() {
 /* ---------- início ---------- */
 function boot() {
   if ('serviceWorker' in navigator && !window.auraDesktop) navigator.serviceWorker.register('sw.js').catch(function () {});
+  // decidido antes de desenhar a tela, para o botão Baixa latência já nascer certo
+  if (S.lowLat == null) S.lowLat = !(window.matchMedia && matchMedia('(pointer:coarse)').matches);
   loadCatalog().then(function () {
     renderFams(); renderKeys(); renderPadBtn(); bindFx(); renderFx(); bindSets(); bindSetlist(); bindMidi(); renderMidiMap(); midiGateUI(); (function () { var ll = $('#lowLat'); if (ll) { ll.classList.toggle('on', !!S.lowLat); ll.onclick = function () { S.lowLat = !S.lowLat; save(); ll.classList.toggle('on', S.lowLat); toast('Baixa latência ' + (S.lowLat ? 'ligada' : 'desligada') + '. Reabra o app para aplicar.'); }; } })();
     bindMetro(); bindLive(); bindLists(); renderSongs(); renderSongNow(); bindUI(); bindSafety();
     loadUserSamples().then(renderDrums);
     renderDrums();
     // áudio pronto desde a abertura (fica suspenso até o primeiro toque, regra do navegador)
-    initAudio();
+    initAudio(); startMeter();
     loadClicks(); preloadKit(); prefetchFamily(S.family); initMidi(); refit();
   }).catch(function (e) { toast('Erro ao carregar o catálogo'); console.error(e); });
 }
-window.AuraPad = { get ctx() { return ctx; }, get A() { return A; }, S: S, save: save, toast: toast,
+window.AuraPad = { get ctx() { return ctx; }, get A() { return A; }, S: S, save: save, toast: toast, ask: ask, showVal: showVal,
   panic: function () { try { padStop(0.3); metStop(); if (window.StageLab) StageLab.allOff(); } catch (e) {} } };
 boot();
 })();

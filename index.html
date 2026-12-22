@@ -28,6 +28,7 @@
     <symbol id="i-prev" viewBox="0 0 24 24"><path d="M15 5l-7 7 7 7"/></symbol>
     <symbol id="i-next" viewBox="0 0 24 24"><path d="M9 5l7 7-7 7"/></symbol>
     <symbol id="i-up" viewBox="0 0 24 24"><path d="M12 20V5M6 11l6-6 6 6"/></symbol>
+    <symbol id="i-star" viewBox="0 0 24 24"><path d="M12 3.5l2.6 5.4 5.9.8-4.3 4.1 1 5.9-5.2-2.8-5.2 2.8 1-5.9L3.500 9.700l5.900-.8z"/></symbol>
     <symbol id="i-snd" viewBox="0 0 24 24"><path d="M4 9.5v5h3.5L12 18.5v-13L7.5 9.5z" fill="currentColor"/><path d="M15.5 9a4 4 0 0 1 0 6M18 6.5a7.5 7.5 0 0 1 0 11"/></symbol>
     <symbol id="i-mute" viewBox="0 0 24 24"><path d="M4 9.5v5h3.5L12 18.5v-13L7.5 9.5z" fill="currentColor"/><path d="M16 9.5l5 5M21 9.5l-5 5"/></symbol>
     <symbol id="i-mic" viewBox="0 0 24 24"><rect x="9" y="3" width="6" height="11" rx="3"/><path d="M5.5 11a6.5 6.5 0 0 0 13 0M12 17.5V21"/></symbol>
@@ -66,6 +67,8 @@
 
 <div class="cheek l" aria-hidden="true"></div>
 <div class="cheek r" aria-hidden="true"></div>
+<div class="rail top" aria-hidden="true"></div>
+<div class="rail bot" aria-hidden="true"><span class="plate"><i class="ldx"></i></span></div>
 
 <header class="hdr">
   <div class="brand" aria-label="Aura Pad">
@@ -77,6 +80,7 @@
     <span class="txt"><b id="oledMain">TOM C · SHIMMER</b><span id="oledSub">Nenhuma música carregada</span></span>
   </button>
   <div class="hdr-right">
+    <span class="lvl" id="lvl" title="Nível de saída. Vermelho: abaixe o volume" aria-hidden="true"><i></i><i></i><i></i><i></i><i></i><i class="a"></i><i class="a"></i><i class="r"></i></span>
     <label class="master" data-action="vol:master"><span>Master</span><input type="range" id="masterVol" min="0" max="1" step="0.01" value="0.9"></label>
     <button id="btnLock" class="hw icon" title="Travar a tela" aria-label="Travar a tela"><svg><use href="#i-lock"/></svg></button>
     <button id="btnPanic" class="hw panic" title="Parar tudo"><i></i>Pânico</button>
@@ -120,6 +124,7 @@
         <button id="stBtn" class="playbtn" data-action="pad:toggle" aria-label="Tocar ou parar o pad"><svg><use href="#i-play"/></svg></button>
       </div>
       <div class="tiles live-extra">
+        <button class="tile toggle" data-action="bank:next" title="Alterna entre todos os pads e os seus bancos de favoritos"><svg><use href="#i-star"/></svg><span>Banco</span><i class="dot"></i></button>
         <button class="tile" data-action="key:2" title="Sobe 1 tom inteiro com crossfade (refrão final)"><svg><use href="#i-up"/></svg><span>+1 Tom</span></button>
         <button class="tile toggle" data-action="pad:duck" title="Abaixa o pad enquanto você fala"><svg><use href="#i-mic"/></svg><span>Falar</span><i class="dot"></i></button>
         <button class="tile toggle" data-action="loop:toggle" title="Liga a bateria em loop junto com o metrônomo"><svg><use href="#i-loop"/></svg><span>Loop</span><i class="dot"></i></button>
@@ -128,6 +133,7 @@
     <div class="p-browse">
       <div class="sec-t">Timbres</div>
       <div id="famCats" class="seg chips"></div>
+      <div class="bankbar"><small>Banco</small><div id="bankSeg" class="seg"></div><b id="bankNm"></b><button id="bankRen" class="hw">Renomear</button></div>
       <div id="fams" class="fams"></div>
     </div>
   </div>
@@ -343,6 +349,7 @@
     <small id="midiHint" class="muted">Ative, toque num botão do app e depois numa tecla ou pad do controlador.</small>
     <small class="muted">Padrão: notas 36 a 51 tocam os drum pads; notas 60 a 71 trocam o tom do pad (C a B); Program Change N carrega a música N+1.</small>
   </div>
+  <div class="panel sec midiview" data-v="ctl"><div class="sec-t">Mapa do controlador <em>acende quando a nota chega; com Mapear controles ligado, toque aqui para escolher</em></div><div id="midiView"></div></div>
   <div class="panel" data-v="map"><div id="midiMap" class="midimap"></div></div>
 </section>
 
@@ -360,6 +367,13 @@
   <div class="modal-card panel">
     <div class="row between"><h3 id="notesTitle">Notas</h3><button id="notesClose" class="hw">Fechar</button></div>
     <pre id="notesText" class="notes"></pre>
+  </div>
+</div>
+<div id="askBox" class="overlay hidden">
+  <div class="modal-card panel ask">
+    <h3 id="askTitle"></h3>
+    <input type="text" id="askIn" autocomplete="off"><textarea id="askArea" hidden></textarea>
+    <div class="row between"><button id="askNo" class="hw">Cancelar</button><button id="askOk" class="hw amber">Salvar</button></div>
   </div>
 </div>
 <div id="lockLayer" class="hidden"><button id="lockHold" class="hw">Segure para destravar</button></div>
