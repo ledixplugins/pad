@@ -1,5 +1,16 @@
 [
   {
+    "version": "1.3.0",
+    "date": "2026-12-22",
+    "titulo": "Visual novo, no padrão da família AURA",
+    "itens": [
+      "Knobs novos: alumínio com um anel de pontos que acende até o valor. Em Pan, Graves e Agudos, os pontos acendem a partir do centro.",
+      "Letras maiores e mais fáceis de ler, painel grafite fosco e âmbar só no que está ligado.",
+      "Segure Shift enquanto arrasta um knob para um ajuste mais fino. Dois cliques voltam ao valor padrão.",
+      "Só o visual mudou: sons, volumes, setlists, kits e mapeamentos continuam iguais."
+    ]
+  },
+  {
     "version": "1.2.0",
     "date": "2026-12-22",
     "titulo": "Pads com volume igual, bancos de favoritos e visual novo",

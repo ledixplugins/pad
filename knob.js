@@ -22,6 +22,8 @@
     var box = document.createElement('div'); box.className = 'knob-w';
     var k = document.createElement('div'); k.className = 'knob'; k.tabIndex = 0; k.setAttribute('role', 'slider');
     k.setAttribute('aria-label', inp.dataset.knob);
+    if (inp.dataset.center || (min < 0 && max > 0)) k.style.setProperty('--z', '0deg');   // com centro: os pontos acendem a partir do meio
+    k.title = 'Duplo toque: valor padrão. Shift: ajuste fino';
     k.innerHTML = '<i class="cap"><i class="ind"></i></i>';
     var lab = document.createElement('small'); lab.textContent = inp.dataset.knob;
     var val = document.createElement('b'); val.className = 'kv';
@@ -48,7 +50,7 @@
       if (inp.disabled) return;
       on = true; y0 = e.clientY; v0 = +proto.get.call(inp); k.setPointerCapture(e.pointerId); k.classList.add('drag'); e.preventDefault();
     });
-    k.addEventListener('pointermove', function (e) { if (on) setV(v0 + (y0 - e.clientY) / 180 * (max - min)); });
+    k.addEventListener('pointermove', function (e) { if (!on) return; v0 = Math.min(max, Math.max(min, v0 + (y0 - e.clientY) / (e.shiftKey ? 1200 : 180) * (max - min))); y0 = e.clientY; setV(v0); });
     function end() { if (!on) return; on = false; k.classList.remove('drag'); inp.dispatchEvent(new Event('change', { bubbles: true })); }
     k.addEventListener('pointerup', end); k.addEventListener('pointercancel', end);
     k.addEventListener('dblclick', function () { if (!inp.disabled) setV(inp.dataset.center ? (min + max) / 2 : +inp.defaultValue); });

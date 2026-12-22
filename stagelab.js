@@ -316,7 +316,7 @@
       UI.knob[fx.id] = knob; UI.pow[fx.id] = pow;
       var y0 = 0, v0 = 0, kOn = false;
       knob.addEventListener('pointerdown', function (e) { kOn = true; y0 = e.clientY; v0 = fxOf(st().cur, fx.id).v; knob.setPointerCapture(e.pointerId); e.preventDefault(); });
-      knob.addEventListener('pointermove', function (e) { if (kOn) setKnob(fx.id, v0 + (y0 - e.clientY) / 180); });
+      knob.addEventListener('pointermove', function (e) { if (!kOn) return; v0 = Math.min(1, Math.max(0, v0 + (y0 - e.clientY) / (e.shiftKey ? 1200 : 180))); y0 = e.clientY; setKnob(fx.id, v0); });
       knob.addEventListener('pointerup', function () { kOn = false; }); knob.addEventListener('pointercancel', function () { kOn = false; });
       knob.addEventListener('dblclick', function () { setKnob(fx.id, fx.v); });
       knob.addEventListener('keydown', function (e) { var d = (e.key === 'ArrowUp' || e.key === 'ArrowRight') ? 0.05 : (e.key === 'ArrowDown' || e.key === 'ArrowLeft') ? -0.05 : 0; if (d) { e.preventDefault(); setKnob(fx.id, fxOf(st().cur, fx.id).v + d); } });
