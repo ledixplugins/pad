@@ -72,6 +72,5 @@
     });
   }
   document.addEventListener('change', function (e) { if (e.target.tagName === 'SELECT') syncSteps(); });
-  window.AuraKnob = { make: make, init: init };
   if (document.readyState === 'loading') document.addEventListener('DOMContentLoaded', init); else init();
 })();

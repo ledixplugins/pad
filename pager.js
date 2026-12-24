@@ -45,7 +45,6 @@
     if (window.ResizeObserver) new ResizeObserver(queue).observe(cont);
     window.addEventListener('resize', queue);
     queue();
-    cont._pager = { queue: queue, reset: function () { page = 0; queue(); } };
   }
   function init() { ['#songs', '#midiMap', '#modalList'].forEach(function (s) { var c = document.querySelector(s); if (c) Pager(c); }); }
   if (document.readyState === 'loading') document.addEventListener('DOMContentLoaded', init); else init();

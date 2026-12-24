@@ -7,13 +7,13 @@ Versão 2.0 · © 2026 Thiago R. Galvão (Ledix Plugins). Todos os direitos rese
 
 3. Apoio voluntário. Se o AURA ajudar o seu trabalho, você pode contribuir com o valor que quiser em https://ledixplugins.com.br/apoiar/. É opcional: nada fica bloqueado para quem não contribui.
 
-4. Você pode compartilhar o instalador original, sem alterações. Não é permitido vender o programa, modificá-lo, desmontá-lo ou distribuir versões alteradas, nem revender os pads, os samples .
+4. Você pode compartilhar o instalador original, sem alterações. Não é permitido vender o programa, modificá-lo, desmontá-lo ou distribuir versões alteradas, nem revender os pads e os samples.
 
 5. Nomes de fabricantes e produtos eventualmente citados pertencem a seus donos e são usados apenas para identificar compatibilidade. O AURA não é afiliado a eles nem por eles endossado.
 
 6. O programa é fornecido "como está", sem garantia de qualquer tipo. O autor não responde por perdas indiretas, perda de dados ou danos decorrentes do uso em apresentações ou gravações, na extensão permitida em lei.
 
-7. Dados pessoais. O programa não envia o seu áudio nem os seus presets ao autor, salvo se você optar por usar a sincronização na nuvem. Não há cadastro nem coleta de e-mail para usar o programa.
+7. Dados pessoais. O programa não envia o seu áudio nem os seus presets ao autor. Não há cadastro nem coleta de e-mail para usar o programa.
 
 8. Atualizações. O autor pode lançar versões novas, que serão oferecidas dentro do programa.
 

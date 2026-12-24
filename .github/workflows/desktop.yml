@@ -3,12 +3,12 @@ name: Instaladores (Windows e macOS)
 on:
   push:
     branches: [main]
-    paths: ['desktop/**', 'index.html', 'style.css', 'app.js', 'knob.js', 'stagelab.js', 'pager.js', 'licenca.js', 'update.js', 'catalog.json', 'audio/**', 'sf/**', 'tools/**', '.github/workflows/desktop.yml']
+    paths: ['desktop/**', 'index.html', 'style.css', 'app.js', 'knob.js', 'stagelab.js', 'pager.js', 'apoie.js', 'update.js', 'catalog.json', 'audio/**', 'sf/**', 'tools/**', '.github/workflows/desktop.yml']
   workflow_dispatch:
 permissions:
   contents: write
 env:
-  VERSAO: "1.3.0"
+  VERSAO: "1.3.1"
   AURA_BUILD: ${{ github.run_number }}
   AURA_NEEDS_SHELL: "1"      # suba para 2 (junto com SHELL_API em desktop/src/main.js) quando a mudança exigir reinstalar: casca Electron ou sons novos
 jobs:
@@ -27,7 +27,7 @@ jobs:
           ls dist
           cp dist/*.exe ../AURA-Pad-Windows.exe
       - uses: actions/upload-artifact@v4
-        with: { name: AURA-Pad-Windows-Setup, path: "AURA-Pad-Windows.exe" }
+        with: { name: AURA-Pad-Windows-Setup, path: "AURA-Pad-Windows.exe", retention-days: 1 }
   instalador-mac:
     runs-on: macos-15-intel
     steps:
@@ -64,7 +64,7 @@ jobs:
           productbuild --distribution pkgs/dist.xml --package-path pkgs --resources pkgs "AURA-Pad-macOS.pkg"
           ls -la *.pkg
       - uses: actions/upload-artifact@v4
-        with: { name: AURA-Pad-macOS-Setup, path: "AURA-Pad-macOS.pkg" }
+        with: { name: AURA-Pad-macOS-Setup, path: "AURA-Pad-macOS.pkg", retention-days: 1 }
   publicar:
     # publica os instaladores na Release; o site aponta para /releases/latest/download/
     needs: [instalador-win, instalador-mac]

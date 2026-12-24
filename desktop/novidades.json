@@ -1,5 +1,15 @@
 [
   {
+    "version": "1.3.1",
+    "date": "2026-12-24",
+    "titulo": "Faxina interna",
+    "itens": [
+      "Código antigo que não era mais usado foi removido. O programa ficou mais leve.",
+      "O botão Offline baixa menos arquivos.",
+      "Nada muda para você: sons, volumes, visual, setlists, kits e mapeamentos continuam iguais."
+    ]
+  },
+  {
     "version": "1.3.0",
     "date": "2026-12-22",
     "titulo": "Visual novo, no padrão da família AURA",

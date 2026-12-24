@@ -1,8 +1,9 @@
 .git
 .github
+.assetsignore
 wrangler.jsonc
 README.md
+LICENSE
 desktop
-.github
-
+tests
 tools

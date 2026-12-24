@@ -23,7 +23,7 @@
     { id: 'sf:rhodes',  name: 'Rhodes', file: 'rhodes',  boost: 1.4, sf: true },
     { id: 'sf:organ',   name: 'Órgão',  file: 'organ',   boost: 2,   sf: true },
     { id: 'sf:strings', name: 'Cordas', file: 'strings', boost: 3.5, sf: true },
-    { id: 'sf:pad',     name: 'Pad',    file: 'pad',     boost: 5,   sf: true },
+    { id: 'sf:pad',     name: 'Pad',    file: 'pad',     boost: 5,   sf: true, som: 'strings' },
     { id: 'sf:choir',   name: 'Coro',   file: 'choir',   boost: 2.2, sf: true },
     SYNTH,
     { id: 'sf:bells',   name: 'Sinos',  file: 'bells',   boost: 1.8, sf: true }
@@ -131,7 +131,7 @@
   function loadBank(c) {
     var b = bank[c.id]; if (b) return b.p;
     b = bank[c.id] = { st: 'loading' };
-    b.p = Promise.all([fetch('sf/' + c.file + '.json').then(function (r) { return r.json(); }), fetch('sf/' + c.file + '.bin').then(function (r) { return r.arrayBuffer(); })])
+    b.p = Promise.all([fetch('sf/' + c.file + '.json').then(function (r) { return r.json(); }), fetch('sf/' + (c.som || c.file) + '.bin').then(function (r) { return r.arrayBuffer(); })])
       .then(function (a) {
         var j = a[0], pcm = new Int16Array(a[1]);
         b.bufs = j.samples.map(function (sm) {
@@ -500,7 +500,13 @@
     window.addEventListener('resize', function () { var c = wantCount(); if (c !== count) { allOff(); buildKeys(); } });
     document.addEventListener('visibilitychange', function () { if (document.hidden) allOff(); });
     $$('#tabs button').forEach(function (b) { b.addEventListener('click', function () { if (b.dataset.tab !== 'fx') { allOff(); if (learn) setLearn(false); } else if (ensure()) { applyAll(); paintLoading(); } }); });
-    window.StageLab = { midi: midi, allOff: allOff };
+    window.StageLab = { midi: midi, allOff: allOff, arquivos: arquivos };
+  }
+  // arquivos de som dos instrumentos, para baixar tudo e tocar sem internet (o Pad usa o mesmo som das Cordas)
+  function arquivos() {
+    var u = [];
+    CH.forEach(function (c) { if (c.sf) [c.file + '.json', (c.som || c.file) + '.bin'].forEach(function (f) { if (u.indexOf('sf/' + f) < 0) u.push('sf/' + f); }); });
+    return u;
   }
   if (document.readyState === 'loading') document.addEventListener('DOMContentLoaded', init); else init();
 })();

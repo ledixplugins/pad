@@ -9,7 +9,7 @@ const build = parseInt(process.env.AURA_BUILD, 10); if (!(build > 0)) { console.
 let nov; try { nov = JSON.parse(fs.readFileSync(path.join(raiz, process.env.AURA_NOVIDADES || 'desktop/novidades.json'), 'utf8')); } catch (e) { nov = null; }
 if (!Array.isArray(nov) || !nov.length || !nov[0].version || !Array.isArray(nov[0].itens) || !nov[0].itens.length) { console.error('ERRO: desktop/novidades.json precisa ter, no topo, a versão nova com a lista "itens" do que mudou.'); process.exit(1); }
 const files = {};
-for (const f of ['index.html', 'style.css', 'app.js', 'knob.js', 'stagelab.js', 'pager.js', 'licenca.js', 'update.js', 'catalog.json', 'manifest.webmanifest', 'icon.svg', 'icon-180.png', 'icon-512.png']) {
+for (const f of ['index.html', 'style.css', 'app.js', 'knob.js', 'stagelab.js', 'pager.js', 'apoie.js', 'update.js', 'catalog.json', 'manifest.webmanifest', 'icon.svg', 'icon-180.png', 'icon-512.png']) {
   const b = fs.readFileSync(path.join(raiz, f));
   files[f] = { b64: b.toString('base64'), sha256: crypto.createHash('sha256').update(b).digest('hex') };
 }

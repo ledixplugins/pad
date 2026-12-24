@@ -19,15 +19,6 @@
   const hr=document.querySelector('.hdr-right');
   if(hr) hr.insertBefore(btn,hr.firstChild); else { btn.style.cssText='position:fixed;top:8px;right:8px;z-index:100001'; document.body.appendChild(btn); }
   document.body.appendChild(ov);
-  // Com a tela de licença aberta (teste vencido, por exemplo) o selo sai do cabeçalho e fica por cima dela:
-  // a atualização é justamente o caminho para corrigir qualquer problema ali.
-  function pos(){
-    const l=document.getElementById('licOv'), preso=l&&l.classList.contains('on');
-    if(preso){ btn.style.cssText='position:fixed;top:12px;right:12px;z-index:100001'; if(btn.parentNode!==document.body) document.body.appendChild(btn); }
-    else { btn.style.cssText=''; if(hr&&btn.parentNode!==hr) hr.insertBefore(btn,hr.firstChild); }
-  }
-  function vigia(){ const l=document.getElementById('licOv'); if(!l) return false; new MutationObserver(pos).observe(l,{attributes:true,attributeFilter:['class']}); pos(); return true; }
-  if(!vigia()){ let n=0; const t=setInterval(()=>{ if(vigia()||++n>40) clearInterval(t); },250); }
   let atual={}, status=null;
   const el=(t,txt,cls)=>{ const e=document.createElement(t); if(txt!=null) e.textContent=txt; if(cls) e.className=cls; return e; };
   function fechar(){ ov.classList.remove('on'); btn.focus(); }
@@ -40,7 +31,7 @@
       const h=el('h3','Versão '+n.version+(n.titulo?' · '+n.titulo:'')); if(n.date) h.appendChild(el('small',n.date.split('-').reverse().join('/'))); bx.appendChild(h);
       const ul=el('ul'); (n.itens||[]).forEach(x=>ul.appendChild(el('li',x))); bx.appendChild(ul);
     });
-    bx.appendChild(el('p',prog?'Esta atualização precisa de uma instalação nova do programa (uma única vez). Seus dados e sua licença são mantidos.':'Seus setlists, kits, ajustes, mapeamentos MIDI e sua licença continuam exatamente como estão. O AURA Pad reinicia para aplicar. Não atualize no meio de um culto.','ok'));
+    bx.appendChild(el('p',prog?'Esta atualização precisa de uma instalação nova do programa (uma única vez). Seus dados são mantidos.':'Seus setlists, kits, ajustes e mapeamentos MIDI continuam exatamente como estão. O AURA Pad reinicia para aplicar. Não atualize no meio de um culto.','ok'));
     const er=el('p','','er'); er.setAttribute('role','alert'); bx.appendChild(er);
     const bt=el('div',null,'bt'); bx.appendChild(bt);
     const go=el('button',prog?'BAIXAR O INSTALADOR':'ATUALIZAR AGORA'); const no=el('button','AGORA NÃO','sec'); bt.appendChild(go); bt.appendChild(no);
@@ -58,5 +49,5 @@
   document.addEventListener('keydown',e=>{ if(e.key==='Escape' && ov.classList.contains('on')) fechar(); });
   const mostra=r=>{ if(r && (r.estado==='disponivel'||r.estado==='programa')){ status=r; btn.classList.add('on'); } };
   D.update.onStatus(mostra);
-  D.update.ready().then(i=>{ atual=i||{}; window.AuraBuild=atual; mostra(atual.status); }).catch(e=>console.warn('atualização',e));
+  D.update.ready().then(i=>{ atual=i||{}; mostra(atual.status); }).catch(e=>console.warn('atualização',e));
 })();

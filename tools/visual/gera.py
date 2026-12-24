@@ -4,13 +4,13 @@
 import base64,math,re,io,sys,os
 AQUI=os.path.dirname(os.path.abspath(__file__))
 from fontTools.ttLib import TTFont
-f=TTFont(os.path.join(AQUI,'Archivo-var-latin.woff')); f.flavor='woff2'; b=io.BytesIO(); f.save(b); F=base64.b64encode(b.getvalue()).decode()
+f=TTFont(os.path.join(AQUI,'Archivo-var-latin.woff'),recalcTimestamp=False); f.flavor='woff2'; b=io.BytesIO(); f.save(b); F=base64.b64encode(b.getvalue()).decode()
 print('fonte woff2',len(b.getvalue()), 'tnum' in {x.FeatureTag for x in f['GSUB'].table.FeatureList.FeatureRecord} if 'GSUB' in f else None, [c for c in '—·±×…°♯♭øΔ−→' if ord(c) not in f.getBestCmap()])
 dots=''.join("<circle cx='%.1f' cy='%.1f' r='2.5'/>"%(50+44*math.sin(math.radians(a)),50-44*math.cos(math.radians(a))) for a in [-135+i*11.25 for i in range(25)])
 svg=lambda c:"url(\"data:image/svg+xml;utf8,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 100 100' fill='%s'>%s</svg>\")"%(c.replace('#','%23'),dots)
-CSS='''/* LEDIX:INICIO — sistema visual da família (mesmo do plugin AURA Synth). Regras no DESIGN.md. Letra: Archivo (licença OFL) */
+CSS_BASE='''/* LEDIX:INICIO — sistema visual da família (mesmo do plugin AURA Synth). Regras no DESIGN.md. Letra: Archivo (licença OFL) */
 @font-face{font-family:"Ledix";src:url(data:font/woff2;base64,%s) format("woff2");font-weight:100 900;font-stretch:62%% 125%%;font-display:block}
-:root{--panel:#141618;--panel2:#141618;--raise:#26292d;--well:#0b0c0d;--line:#2b2e33;--line2:#3b3f45;--edge:#33363b;--key:#26292d;--sel:#3a3e44;--text:#e9ebed;--muted:#aab0b7;--faint:#7d858e;--oled:#8fe6f7;--oled-dim:#5c9aa8;
+:root{--panel:#141618;--well:#0b0c0d;--line:#2b2e33;--line2:#3b3f45;--edge:#33363b;--key:#26292d;--sel:#3a3e44;--text:#e9ebed;--muted:#aab0b7;--faint:#7d858e;--oled:#8fe6f7;--oled-dim:#5c9aa8;
   --font:"Ledix","Helvetica Neue",Helvetica,Arial,sans-serif;--mono:"Ledix","Helvetica Neue",Helvetica,Arial,sans-serif}
 body{background:#191b1e;font-stretch:92%%;font-variant-numeric:tabular-nums;word-spacing:.08em}
 .prog .ac{word-spacing:.45em}
@@ -89,11 +89,35 @@ input[type=range]:not(.knob-src)::-webkit-slider-thumb{width:20px;height:20px;ba
 }
 /* LEDIX:FIM */
 '''%(F,svg('#474d54'),svg('#ffab2e'))
-def poe(p,antes=None):
+def corta(sel):
+    """separa a lista de seletores por vírgula, sem quebrar dentro de () ou []"""
+    out,n,a=[],0,''
+    for c in sel:
+        if c in '([': n+=1
+        if c in ')]': n-=1
+        if c==',' and n==0: out.append(a); a=''
+        else: a+=c
+    return out+[a]
+def enxuga(css,usados):
+    """cada app recebe só as regras das classes e ids que ele tem"""
+    def serve(x): return all(re.search(r'(?<![\w-])'+re.escape(n)+r'(?![\w-])',usados) for n in re.findall(r'[.#]([a-zA-Z][\w-]*)',re.sub(r'\[[^\]]*\]','',x)))
+    linhas=[]
+    for l in css.split('\n'):
+        def troca(m):
+            if m.group(1).strip().startswith('@'): return m.group(0)
+            q=[x for x in corta(m.group(1)) if serve(x)]
+            return ','.join(q)+'{'+m.group(2)+'}' if q else ''
+        if not l.startswith(('@font-face','/*',':root')): l=re.sub(r'([^{}]+)\{([^{}]*)\}',troca,l)
+        linhas.append(l)
+    return re.sub(r'\n\s*(?=\n)','','\n'.join(linhas))
+def poe(p,fontes,antes=None):
     s=open(p,encoding='utf-8').read()
+    fora=re.sub(r'/\* LEDIX:INICIO.*?LEDIX:FIM \*/\n','',s,flags=re.S)
+    CSS=enxuga(CSS_BASE,''.join(open(f,encoding='utf-8').read() for f in fontes) if fontes else re.sub(r'<style>.*?</style>','',fora,flags=re.S))
     if 'LEDIX:INICIO' in s: s=re.sub(r'/\* LEDIX:INICIO.*?LEDIX:FIM \*/\n',lambda m:CSS,s,flags=re.S)
     elif antes: i=s.index(antes); s=s[:i]+CSS+s[i:]
     else: s=s.rstrip('\n')+'\n'+CSS
     open(p,'w',encoding='utf-8').write(s)
-poe(os.path.join(AQUI,'..','..','style.css'))
-if len(sys.argv)>1: poe(os.path.join(sys.argv[1],'src','template.html'),'</style>')
+RAIZ=os.path.join(AQUI,'..','..')
+poe(os.path.join(RAIZ,'style.css'),[os.path.join(RAIZ,f) for f in ('index.html','app.js','stagelab.js','knob.js','pager.js','update.js','apoie.js')])
+if len(sys.argv)>1: poe(os.path.join(sys.argv[1],'src','template.html'),None,'</style>')

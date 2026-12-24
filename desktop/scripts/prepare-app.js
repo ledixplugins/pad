@@ -3,7 +3,7 @@
 const fs = require('fs'), path = require('path');
 const root = path.join(__dirname, '..', '..'), out = path.join(__dirname, '..', 'app');
 fs.rmSync(out, { recursive: true, force: true }); fs.mkdirSync(out, { recursive: true });
-const arquivos = ['index.html', 'style.css', 'app.js', 'knob.js', 'stagelab.js', 'pager.js', 'licenca.js', 'update.js', 'catalog.json', 'manifest.webmanifest', 'icon.svg', 'icon-180.png', 'icon-512.png'];
+const arquivos = ['index.html', 'style.css', 'app.js', 'knob.js', 'stagelab.js', 'pager.js', 'apoie.js', 'update.js', 'catalog.json', 'manifest.webmanifest', 'icon.svg', 'icon-180.png', 'icon-512.png'];
 for (const f of arquivos) fs.copyFileSync(path.join(root, f), path.join(out, f));
 for (const d of ['audio', 'sf']) fs.cpSync(path.join(root, d), path.join(out, d), { recursive: true });
 // número da interface que vai dentro do instalador (o app só baixa atualizações com número MAIOR)
