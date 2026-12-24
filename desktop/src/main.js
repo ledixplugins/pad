@@ -1,4 +1,4 @@
-// AURA Pad — app para Windows e macOS. © 2026 Thiago R. Galvão. Todos os direitos reservados. ID: AURA-PD-TRG-2026
+// AURA Pad — app para Windows e macOS. © 2026 Thiago Rodrigo Galvão (Ledix Plugins). Todos os direitos reservados. ID: AURA-PD-TRG-2026
 // Abre a interface web embutida (com todos os sons, funciona offline) pelo protocolo aura://
 const { app, BrowserWindow, Menu, protocol, net, session, shell, ipcMain, dialog, powerSaveBlocker } = require('electron');
 const path = require('path'), fs = require('fs');
@@ -60,7 +60,7 @@ app.whenReady().then(() => {
   session.defaultSession.setPermissionRequestHandler((wc, perm, cb) => cb(['midi', 'midiSysex', 'fullscreen', 'wakeLock', 'screen-wake-lock'].includes(perm)));
   session.defaultSession.setPermissionCheckHandler((wc, perm) => ['midi', 'midiSysex', 'fullscreen', 'wakeLock', 'screen-wake-lock'].includes(perm));
   powerSaveBlocker.start('prevent-display-sleep');      // a tela não apaga no meio do culto
-  const about = () => dialog.showMessageBox({ type: 'info', title: 'Sobre o AURA Pad', message: 'AURA Pad ' + app.getVersion(), detail: 'Criado por Thiago R. Galvão\n© 2026 · Todos os direitos reservados\nID: AURA-PD-TRG-2026\n\nhttps://ledixplugins.com.br/aurapad/' });
+  const about = () => dialog.showMessageBox({ type: 'info', title: 'Sobre o AURA Pad', message: 'AURA Pad ' + app.getVersion(), detail: 'Criado por Thiago Rodrigo Galvão\n© 2026 Ledix Plugins · Todos os direitos reservados\nID: AURA-PD-TRG-2026\n\nhttps://ledixplugins.com.br/aurapad/' });
   Menu.setApplicationMenu(Menu.buildFromTemplate([
     ...(process.platform === 'darwin' ? [{ label: 'AURA Pad', submenu: [{ label: 'Sobre o AURA Pad', click: about }, { type: 'separator' }, { role: 'hide', label: 'Ocultar' }, { role: 'hideOthers', label: 'Ocultar outros' }, { type: 'separator' }, { role: 'quit', label: 'Sair' }] }] : []),
     { label: 'Exibir', submenu: [{ role: 'togglefullscreen', label: 'Tela cheia' }, { role: 'reload', label: 'Recarregar' }, { role: 'zoomIn', label: 'Aumentar' }, { role: 'zoomOut', label: 'Diminuir' }, { role: 'resetZoom', label: 'Tamanho normal' }] },

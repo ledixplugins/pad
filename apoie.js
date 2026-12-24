@@ -1,4 +1,4 @@
-/* AURA Pad — botão "APOIE" (só no app instalado). © 2026 Thiago R. Galvão. Todos os direitos reservados. ID: AURA-PD-TRG-2026
+/* AURA Pad — botão "APOIE" (só no app instalado). © 2026 Thiago Rodrigo Galvão (Ledix Plugins). Todos os direitos reservados. ID: AURA-PD-TRG-2026
    Abre a página de apoio do site. O valor é livre e opcional: o app é gratuito, com todos os recursos. */
 (function(){
   const D=window.auraDesktop; if(!D) return;           // app web: sem botão de apoio

@@ -1,4 +1,4 @@
-// Ponte segura entre o app e o sistema. © 2026 Thiago R. Galvão.
+// Ponte segura entre o app e o sistema. © 2026 Thiago Rodrigo Galvão (Ledix Plugins).
 const { contextBridge, ipcRenderer } = require('electron');
 contextBridge.exposeInMainWorld('auraDesktop', {
   openExternal: u => ipcRenderer.invoke('aura:open', u),

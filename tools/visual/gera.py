@@ -1,6 +1,6 @@
 # Camada visual da família (Ledix) para os apps web. Uma fonte só: grava em pad/style.css e tone/src/template.html, entre os marcadores.
 # Uso: python3 tools/visual/gera.py [pasta do tone]   (precisa de fonttools e brotli). Depois, no Tone: python3 build.py
-# © 2026 Thiago R. Galvão. ID: AURA-PD-TRG-2026
+# © 2026 Thiago Rodrigo Galvão (Ledix Plugins). ID: AURA-PD-TRG-2026
 import base64,math,re,io,sys,os
 AQUI=os.path.dirname(os.path.abspath(__file__))
 from fontTools.ttLib import TTFont

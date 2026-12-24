@@ -15,7 +15,7 @@
 
 **Segurança.** Só vale pacote assinado (Ed25519). Chave pública em `desktop/src/main.js` (`UPDATE_PUB`); chave privada no segredo `AURA_UPDATE_KEY` do repositório. Assinatura e hash de cada arquivo são conferidos na procura, na instalação e a cada abertura. Se uma versão nova não abrir bem 3 vezes seguidas, o app volta para a interface do instalador.
 
-**Publicação.** Push em `main` que mude a interface ou `desktop/**` roda `.github/workflows/desktop.yml`: gera os instaladores e, no job `atualizacao`, o `aura-update.json` (número = `github.run_number`), enviado à Release da versão (`VERSAO` no workflow). Sem o segredo, o job só avisa e os instaladores saem normalmente.
+**Publicação.** Push em `main` que mude a interface ou `desktop/**` roda `.github/workflows/desktop.yml`: gera os instaladores e, no job `atualizacao`, o `aura-update.json` (número = `github.run_number`), enviado à Release `aura-pad-v<VERSAO>` (`VERSAO` no workflow). Sem o segredo, o job só avisa e os instaladores saem normalmente.
 
 **Teste:** `node tests/atualizacao.js`.
 

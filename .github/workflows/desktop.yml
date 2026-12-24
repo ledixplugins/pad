@@ -8,7 +8,7 @@ on:
 permissions:
   contents: write
 env:
-  VERSAO: "1.3.1"
+  VERSAO: "1.0.0"
   AURA_BUILD: ${{ github.run_number }}
   AURA_NEEDS_SHELL: "1"      # suba para 2 (junto com SHELL_API em desktop/src/main.js) quando a mudança exigir reinstalar: casca Electron ou sons novos
 jobs:
@@ -47,7 +47,12 @@ jobs:
           codesign --force --deep -s - "$APP" || true
           mkdir -p pkgroot/Applications pkgs
           cp -R "$APP" pkgroot/Applications/
-          pkgbuild --root pkgroot --identifier br.com.ledixplugins.aurapad.app --version $VERSAO pkgs/app.pkg
+          # instala sempre em Aplicativos, mesmo por cima de uma versão de teste com número maior (1.3.1)
+          pkgbuild --analyze --root pkgroot comp.plist
+          i=0; while /usr/libexec/PlistBuddy -c "Print :$i" comp.plist >/dev/null 2>&1; do
+            /usr/libexec/PlistBuddy -c "Set :$i:BundleIsVersionChecked false" -c "Set :$i:BundleIsRelocatable false" comp.plist; i=$((i+1)); done
+          cat comp.plist
+          pkgbuild --root pkgroot --component-plist comp.plist --identifier br.com.ledixplugins.aurapad.app --version $VERSAO pkgs/app.pkg
           cp desktop/build/EULA.txt pkgs/license.txt
           cat > pkgs/dist.xml <<'X'
           <?xml version="1.0" encoding="utf-8"?>
@@ -77,10 +82,10 @@ jobs:
       - name: Criar ou atualizar a Release
         env: { GH_TOKEN: "${{ github.token }}" }
         run: |
-          TAG="v${VERSAO}"
+          TAG="aura-pad-v${VERSAO}"      # prefixo próprio: as etiquetas v1.x são da fase de testes, antes do lançamento
           gh release view "$TAG" --repo "${{ github.repository }}" >/dev/null 2>&1 \
             && gh release upload "$TAG" rel/* --clobber --repo "${{ github.repository }}" \
-            || gh release create "$TAG" rel/* --repo "${{ github.repository }}" --target "${{ github.sha }}" --latest --title "AURA Pad $TAG" --notes "Instaladores do AURA Pad para Windows e macOS. Gratuito, com todos os recursos. © 2026 Thiago R. Galvão."
+            || gh release create "$TAG" rel/* --repo "${{ github.repository }}" --target "${{ github.sha }}" --latest --title "AURA Pad ${VERSAO}" --notes "Instaladores do AURA Pad para Windows e macOS. Gratuito, com todos os recursos. © 2026 Thiago Rodrigo Galvão (Ledix Plugins)."
   atualizacao:
     # publica a interface nova, assinada, para os apps já instalados se atualizarem sozinhos (sem reinstalar)
     needs: publicar
@@ -97,4 +102,4 @@ jobs:
         run: |
           if [ -z "$AURA_UPDATE_KEY" ]; then echo "::warning::Falta o segredo AURA_UPDATE_KEY: os instaladores foram publicados, mas sem pacote de atualização."; exit 0; fi
           node tools/gerar_atualizacao.js aura-update.json
-          gh release upload "v${VERSAO}" aura-update.json --clobber --repo "${{ github.repository }}"
+          gh release upload "aura-pad-v${VERSAO}" aura-update.json --clobber --repo "${{ github.repository }}"

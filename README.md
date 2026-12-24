@@ -18,4 +18,4 @@ Rodar: `python3 -m http.server 8123` nesta pasta e abrir http://localhost:8123/ 
 Testar a atualização: `node tests/atualizacao.js`.
 Publicar: nova entrada no topo de `desktop/novidades.json`, mesma versão em `desktop/package.json` e `VERSAO` no workflow, novo `V` em `sw.js`, push em `main`.
 
-© 2026 Thiago R. Galvão (Ledix Plugins). Todos os direitos reservados. Veja `LICENSE`.
+© 2026 Thiago Rodrigo Galvão (Ledix Plugins). Todos os direitos reservados. Veja `LICENSE`.

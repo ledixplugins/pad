@@ -1,8 +1,8 @@
 /* Aura Pad — pads infinitos, drum pads, metrônomo, setlist e MIDI (Web Audio, sem dependências)
-   © 2026 Thiago R. Galvão. Todos os direitos reservados. ID: AURA-PD-TRG-2026 */
+   © 2026 Thiago Rodrigo Galvão (Ledix Plugins). Todos os direitos reservados. ID: AURA-PD-TRG-2026 */
 (function () {
 'use strict';
-var AURA_AUTOR = 'Thiago R. Galvão', AURA_ANO = 2026, AURA_ID = 'AURA-PD-TRG-2026';
+var AURA_AUTOR = 'Thiago Rodrigo Galvão (Ledix Plugins)', AURA_ANO = 2026, AURA_ID = 'AURA-PD-TRG-2026';
 try { console.log('%cAURA PAD%c © 2026 ' + AURA_AUTOR + ' — todos os direitos reservados', 'font-weight:700;color:#ffab2e', ''); } catch (e) { console.warn(e); }
 
 var NOTES = ['C','Cs','D','Ds','E','F','Fs','G','Gs','A','As','B'];
